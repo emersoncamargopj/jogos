@@ -146,10 +146,12 @@ input:focus, select:focus { border-color: var(--destaque); }
 .face.verso span { background: var(--creme); color: #111; border: 2.5px solid #000; border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 16px; }
 .face.verso .nome-verso { background: var(--creme); color: #111; border: 3px solid #000; border-radius: 16px; padding: 12px 20px; text-align: center; box-shadow: 4px 4px 0 #000; max-width: 85%; }
 .face.verso .nome-verso small { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; }
-.face.verso .nome-verso b { display: block; font-family: var(--titulo); font-weight: 800; font-size: 38px; line-height: 1.05; letter-spacing: -0.03em; word-break: break-word; }
+.face.verso .nome-verso b { display: block; font-family: var(--titulo); font-weight: 800; font-size: 38px; line-height: 1.05; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .verso-escolha { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 86%; }
 .verso-escolha .nome-verso { max-width: 100%; width: 100%; }
-.verso-escolha .btn { font-size: 18px; min-height: 56px; }
+.verso-escolha .btn { min-height: 56px; }
+.btn.abrir-carta { background: var(--verde); color: #111; font-family: var(--titulo); font-weight: 800; font-size: 18px; white-space: nowrap; padding: 0 10px; gap: 8px; min-height: 62px; border-width: 3px; box-shadow: 5px 5px 0 #000; animation: chamar 1.6s ease-in-out infinite; }
+@keyframes chamar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 .verso-escolha .btn.escuro { min-height: 46px; font-size: 15px; background: var(--fundo); }
 .nomes.apagados { opacity: .35; }
 .segmento { display: flex; gap: 8px; }

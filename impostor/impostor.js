@@ -126,8 +126,11 @@ function criarPalco(el) {
     verso(t) { q(".verso").innerHTML = `<span>${escapar(t)}</span>`; },
     versoNome(nome) {
       q(".verso").innerHTML = `<div class="verso-escolha">
-        <div class="nome-verso"><small>CARTA DE</small><b>${escapar(nome)}</b></div>
-        <button type="button" class="btn primario" data-carta="abrir">Abrir minha carta</button>
+        <div class="nome-verso"><small>CARTA DE</small><b style="font-size:${tamanhoNome(nome)}px">${escapar(nome)}</b></div>
+        <button type="button" class="btn abrir-carta" data-carta="abrir">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          Abrir minha carta
+        </button>
         <button type="button" class="btn escuro" data-carta="naosou">Não sou eu</button>
       </div>`;
     },
@@ -157,6 +160,11 @@ function htmlPapel(nome, seg) {
   return `<span class="rotulo">${escapar(nome)} · ${escapar(seg.categoria)}</span>
     <span class="grande" style="font-size:${tamanhoPalavra(seg.palavra)}px">${escapar(seg.palavra)}</span>
     <span class="desc">Tem um impostor na mesa. Fale da senha sem entregar.</span>`;
+}
+/* Nome grande no verso: diminui a fonte em vez de quebrar o nome no meio */
+function tamanhoNome(n) {
+  const maior = Math.max(...String(n).split(" ").map((w) => w.length));
+  return maior <= 6 ? 38 : maior <= 8 ? 32 : maior <= 10 ? 27 : maior <= 13 ? 22 : 18;
 }
 /* Diminui a fonte de palavras longas para não quebrar no meio */
 function tamanhoPalavra(p) {
