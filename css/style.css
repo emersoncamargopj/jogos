@@ -21,7 +21,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; min-height: 100%; }
 body { font-family: "Rubik", system-ui, sans-serif; background: var(--fundo); color: var(--creme); line-height: 1.45; }
-.app { max-width: 480px; margin: 0 auto; padding: 18px 20px calc(28px + env(safe-area-inset-bottom)); min-height: 100vh; display: flex; flex-direction: column; }
+.app { overflow-x: clip; max-width: 480px; margin: 0 auto; padding: 18px 20px calc(28px + env(safe-area-inset-bottom)); min-height: 100vh; display: flex; flex-direction: column; }
 section { display: flex; flex-direction: column; gap: 16px; }
 .oculto { display: none !important; }
 
@@ -232,11 +232,11 @@ main.tras > section { animation-name: entrar-tras; }
 }
 
 /* ===================== DADOS ===================== */
-.bandeja { position: relative; min-height: 270px; background: #2B6B5E; border: 12px solid #8B5A2B; outline: 3px solid #000; border-radius: 22px; box-shadow: 6px 6px 0 #000, inset 0 0 0 3px #000, inset 0 10px 24px rgba(0,0,0,.35); padding: 22px 14px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 16px; }
+.bandeja { position: relative; height: 300px; overflow: hidden; display: block !important; min-height: 270px; background: #2B6B5E; border: 12px solid #8B5A2B; outline: 3px solid #000; border-radius: 22px; box-shadow: 6px 6px 0 #000, inset 0 0 0 3px #000, inset 0 10px 24px rgba(0,0,0,.35); padding: 22px 14px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 16px; }
 .bandeja .vazio { color: #CFE7DF; font-size: 15px; text-align: center; opacity: .8; }
-.dado { --tam: 72px; position: relative; width: var(--tam); height: var(--tam); padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; color: #111; transition: transform .25s; }
+.dado { --tam: 72px; --z: 0; position: absolute; left: 0; top: 0; will-change: transform; width: var(--tam); height: var(--tam); padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; color: #111; }
 .dado .cara { position: absolute; inset: 0; }
-.dado.d6 .cara { background: var(--creme); border: 3px solid #000; border-radius: 16%; box-shadow: 4px 4px 0 #000; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 14%; }
+.dado.d6 .cara { background: var(--creme); border: 3px solid #000; border-radius: 16%; box-shadow: calc(4px + var(--z) * .14px) calc(4px + var(--z) * .14px) 0 rgba(0,0,0,.85); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 14%; }
 .dado.d6 .cara i { width: 70%; height: 70%; margin: auto; border-radius: 50%; background: transparent; }
 .dado.d6 .cara i.on { background: #111; }
 .dado .cara svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(4px 4px 0 #000); }
@@ -274,3 +274,69 @@ main.tras > section { animation-name: entrar-tras; }
 .mini-poli svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(4px 4px 0 #000); }
 .mini-poli b { position: relative; font-family: var(--titulo); font-weight: 800; font-size: 24px; color: #111; }
 @media (prefers-reduced-motion: reduce) { .dado.rolando { animation: none; } }
+
+/* ===================== PEÇAS COMUNS DOS JOGOS ===================== */
+.heroi { height: 190px; border: 3px solid #000; border-radius: 18px; box-shadow: 6px 6px 0 #000; display: grid; place-items: center; overflow: hidden; transform: rotate(-1deg); }
+.heroi svg { width: 100%; height: 100%; display: block; }
+.carta-grande { position: relative; min-height: 300px; background: var(--creme); color: #111; border: 3px solid #000; border-radius: 20px; box-shadow: 6px 6px 0 #000; padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; transform: rotate(-1deg); }
+.carta-grande .rotulo { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; border-bottom: 3px solid var(--cor-jogo, var(--destaque)); padding-bottom: 6px; display: flex; justify-content: space-between; gap: 10px; }
+.carta-grande .texto { font-family: var(--titulo); font-weight: 800; font-size: 30px; line-height: 1.12; letter-spacing: -0.02em; margin: auto 0; overflow-wrap: anywhere; }
+.carta-grande .texto.gigante { font-size: 46px; text-align: center; line-height: 1.02; }
+.carta-grande .pe { font-size: 14px; color: #444; }
+.carta-grande.verso { background-color: var(--cor-jogo, var(--vermelho)); color: var(--creme); align-items: center; justify-content: center; text-align: center; }
+.carta-grande.verso .selo-verso { background: var(--creme); color: #111; border: 3px solid #000; border-radius: 16px; padding: 14px 20px; box-shadow: 4px 4px 0 #000; font-family: var(--titulo); font-weight: 800; font-size: 26px; line-height: 1.05; }
+.carta-grande.verso .selo-verso small { display: block; font-family: "Rubik", sans-serif; font-size: 12px; letter-spacing: .12em; font-weight: 700; margin-bottom: 4px; }
+.niveis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.niveis button, .opcoes-seg button { min-height: 46px; border-radius: 12px; border: 2px solid var(--creme); background: var(--fundo); color: var(--creme); font: 700 15px "Rubik", sans-serif; cursor: pointer; padding: 4px 8px; }
+.niveis button.ativo, .opcoes-seg button.ativo { background: var(--destaque); color: #111; border-color: #000; }
+.opcoes-seg { display: flex; gap: 8px; flex-wrap: wrap; }
+.timer-grande { font-family: var(--titulo); font-weight: 800; font-size: 64px; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.timer-grande.acabando, .timer.acabando { color: var(--vermelho); animation: surgir .4s; }
+.times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.time { border: 3px solid #000; border-radius: 16px; padding: 12px; color: #111; box-shadow: 4px 4px 0 #000; text-align: center; }
+.time b { display: block; font-family: var(--titulo); font-weight: 800; font-size: 40px; line-height: 1; }
+.time span { font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+.time.vez { outline: 3px solid var(--creme); outline-offset: 3px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 2px solid var(--linha2); border-radius: 999px; padding: 7px 12px; font: 500 14px "Rubik", sans-serif; background: transparent; color: var(--suave); cursor: pointer; }
+.chip.ativo { border-color: #000; background: var(--creme); color: #111; font-weight: 700; }
+.grande-acao { min-height: 72px !important; font-size: 24px !important; }
+.botoes-lado { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.botoes-lado .btn { min-height: 120px; font-size: 22px; flex-direction: column; }
+
+/* Vitrine (tela inicial) */
+.vitrine { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.vitrine a { display: flex; flex-direction: column; text-decoration: none; color: #111; background: var(--creme); border: 3px solid #000; border-radius: 16px; box-shadow: 5px 5px 0 #000; overflow: hidden; transition: transform .15s; }
+.vitrine a:nth-child(odd) { transform: rotate(-1.2deg); }
+.vitrine a:nth-child(even) { transform: rotate(1.2deg); }
+.vitrine a:hover { transform: translateY(-3px); }
+.vitrine .mini-arte { height: 108px; border-bottom: 3px solid #000; overflow: hidden; }
+.vitrine .mini-arte svg { width: 100%; height: 100%; display: block; }
+.vitrine .nome-jogo { font-family: var(--titulo); font-weight: 800; font-size: 19px; line-height: 1.05; padding: 10px 12px 2px; letter-spacing: -0.02em; }
+.vitrine .meta { padding: 0 12px 12px; font-size: 12px; margin-top: 2px; }
+.secao-titulo { font-family: var(--titulo); font-weight: 800; font-size: 20px; margin: 8px 0 0; }
+
+/* Garrafa (Verdade ou Desafio) */
+.mesa-garrafa { position: relative; height: 300px; border: 3px solid #000; border-radius: 50%; background: #3E2C63; box-shadow: 6px 6px 0 #000; overflow: hidden; }
+.mesa-garrafa .nome-roda { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; font: 700 13px "Rubik", sans-serif; color: var(--creme); white-space: nowrap; }
+.mesa-garrafa .nome-roda.escolhido { color: #111; background: var(--destaque); border: 2px solid #000; border-radius: 999px; padding: 2px 8px; }
+.garrafa { position: absolute; left: 50%; top: 50%; width: 46px; height: 190px; margin: -95px 0 0 -23px; transition: transform 3.2s cubic-bezier(.12,.75,.15,1); }
+.garrafa svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(4px 4px 0 #000); }
+
+/* Letras (Stop) */
+.letra-tile { width: 150px; height: 150px; margin: 0 auto; background: var(--creme); color: #111; border: 4px solid #000; border-radius: 22px; box-shadow: 7px 7px 0 #000; display: grid; place-items: center; font-family: var(--titulo); font-weight: 800; font-size: 104px; line-height: 1; }
+.letra-tile.girando { animation: sacudir .12s linear infinite; }
+@keyframes sacudir { 0% { transform: rotate(-4deg) scale(.96); } 50% { transform: rotate(4deg) scale(1.02); } 100% { transform: rotate(-4deg) scale(.96); } }
+.letra-tile.pousou { animation: carimbar .45s cubic-bezier(.2,1.5,.4,1); }
+.cats-stop { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cats-stop li { background: var(--superficie); border: 2px solid var(--linha); border-radius: 10px; padding: 10px 12px; font-weight: 500; }
+
+/* Roleta (Sorteios) */
+.roleta-caixa { position: relative; width: 300px; max-width: 100%; aspect-ratio: 1; margin: 0 auto; }
+.roleta-caixa svg.roda { width: 100%; height: 100%; transition: transform 4s cubic-bezier(.12,.7,.12,1); filter: drop-shadow(6px 6px 0 #000); }
+.roleta-caixa .ponteiro-roleta { position: absolute; left: 50%; top: -14px; width: 34px; height: 40px; margin-left: -17px; z-index: 2; }
+.moeda { width: 170px; height: 170px; margin: 0 auto; border-radius: 50%; background: var(--destaque); border: 4px solid #000; box-shadow: 6px 6px 0 #000; display: grid; place-items: center; font-family: var(--titulo); font-weight: 800; font-size: 26px; color: #111; text-align: center; line-height: 1.05; }
+.abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.abas button { min-height: 52px; border-radius: 12px; border: 2px solid var(--creme); background: var(--superficie); color: var(--creme); font: 700 14px "Rubik", sans-serif; cursor: pointer; padding: 4px; }
+.abas button.ativo { background: var(--destaque); color: #111; border-color: #000; }
+.resultado-sorteio { min-height: 60px; }

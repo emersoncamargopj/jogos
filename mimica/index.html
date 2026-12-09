@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1C1A22">
+  <title>Mímica & Desenho · emersonjogos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body style="--cor-jogo:#24413A">
+  <main class="app">
+    <header class="topo">
+      <div class="topo-esq">
+        <button id="btnVoltar" class="icone-btn" type="button" aria-label="Voltar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button id="btnInicio" class="icone-btn" type="button" aria-label="Início">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+        </button>
+      </div>
+      <div class="topo-dir"><div id="usuario" class="oculto"><div id="avatar" class="avatar"></div></div></div>
+    </header>
+
+    <section id="telaCarregando"><p class="sub">Carregando…</p></section>
+
+    <section id="telaInicio" class="oculto">
+      <div class="heroi" style="background:#24413A"><svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="160" fill="#24413A"/><g fill="none" stroke="#F4EBD9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"><path d="M40 120 q20 -50 45 -20 t40 -10"/><path d="M200 40 l10 22 24 3 -18 16 5 24 -21 -12 -21 12 5 -24 -18 -16 24 -3z"/><circle cx="72" cy="48" r="14"/><path d="M72 62 v30 M72 72 l-16 10 M72 72 l18 -12 M72 92 l-12 20 M72 92 l12 20"/></g><g transform="translate(150 118) rotate(-28)"><rect x="-60" y="-9" width="104" height="18" fill="#FFD23F" stroke="#000" stroke-width="3"/><polygon points="44,-9 64,0 44,9" fill="#F4EBD9" stroke="#000" stroke-width="3" stroke-linejoin="round"/><rect x="-72" y="-9" width="14" height="18" fill="#EE4266" stroke="#000" stroke-width="3"/></g></svg></div>
+      <div>
+        <h1>Mímica &amp; Desenho</h1>
+        <p class="sub">Dois times. Um jogador vê a palavra e faz mímica ou desenha, sem falar. O time dele tenta adivinhar o máximo antes do tempo acabar.</p>
+      </div>
+      <div class="painel">
+        <label style="margin-top:0">Modo</label>
+        <div id="modos" class="niveis"></div>
+        <label>Nome dos times</label>
+        <div class="duas" style="gap:8px"><input id="timeA" maxlength="14" aria-label="Time 1"><input id="timeB" maxlength="14" aria-label="Time 2"></div>
+        <label>Tempo por vez</label>
+        <div id="tempos" class="opcoes-seg"></div>
+        <label>Pontos pra vencer</label>
+        <div id="metas" class="opcoes-seg"></div>
+      </div>
+      <button id="btnComecar" class="btn primario">Começar</button>
+    </section>
+
+    <section id="telaVez" class="oculto">
+      <div id="placar" class="times"></div>
+      <div id="cartaVez" class="carta-grande verso listras" style="background-color:#24413A"></div>
+      <p class="sub" style="margin:0;text-align:center;font-size:14px" id="dicaVez">Só quem vai fazer olha a tela!</p>
+      <button id="btnVer" class="btn primario">Ver a palavra</button>
+      <button id="btnIniciarTempo" class="btn perigo grande-acao oculto">Valendo! Começar o tempo</button>
+    </section>
+
+    <section id="telaRodada" class="oculto">
+      <div class="linha-info"><span id="infoTime"></span><span id="infoPontos"></span></div>
+      <div id="timer" class="timer-grande">1:00</div>
+      <div id="cartaRodada" class="carta-grande" style="min-height:200px"></div>
+      <div class="botoes-lado">
+        <button id="btnPular" class="btn escuro">Pular</button>
+        <button id="btnAcertaram" class="btn" style="background:var(--verde);color:#111;font-family:var(--titulo);font-weight:800">Acertaram!</button>
+      </div>
+    </section>
+
+    <section id="telaTempo" class="oculto" style="text-align:center">
+      <h1 style="margin-top:16px">Tempo!</h1>
+      <p class="sub" id="resumoVez"></p>
+      <div id="placar2" class="times" style="margin-top:10px"></div>
+      <button id="btnProximoTime" class="btn primario" style="margin-top:12px">Passar a vez</button>
+    </section>
+
+    <section id="telaFim" class="oculto" style="text-align:center">
+      <div class="carta-grande" style="align-items:center;min-height:0;text-align:center">
+        <div class="rotulo" style="width:100%"><span>Fim de jogo</span><span>Vencedor</span></div>
+        <div class="texto gigante" id="vencedor"></div>
+        <div class="pe" id="placarFinal"></div>
+      </div>
+      <button id="btnRevanche" class="btn primario">Revanche</button>
+      <button id="btnAjustar" class="btn escuro">Mudar times e regras</button>
+    </section>
+  </main>
+  <script type="module" src="mi.js"></script>
+</body>
+</html>

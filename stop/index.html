@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1C1A22">
+  <title>Stop · emersonjogos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body style="--cor-jogo:#EE4266">
+  <main class="app">
+    <header class="topo">
+      <div class="topo-esq">
+        <button id="btnVoltar" class="icone-btn" type="button" aria-label="Voltar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button id="btnInicio" class="icone-btn" type="button" aria-label="Início">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+        </button>
+      </div>
+      <div class="topo-dir"><div id="usuario" class="oculto"><div id="avatar" class="avatar"></div></div></div>
+    </header>
+
+    <section id="telaCarregando"><p class="sub">Carregando…</p></section>
+
+    <section id="telaInicio" class="oculto">
+      <div class="heroi" style="background:#EE4266"><svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="lst" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="14" fill="rgba(0,0,0,.14)"/></pattern></defs><rect width="300" height="160" fill="#EE4266"/><rect width="300" height="160" fill="url(#lst)"/><g transform="translate(60 76) rotate(-10)"><rect x="-30" y="-30" width="60" height="60" rx="10" fill="#F4EBD9" stroke="#000" stroke-width="3"/><text x="0" y="15" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="40">S</text></g><g transform="translate(122 88) rotate(6)"><rect x="-30" y="-30" width="60" height="60" rx="10" fill="#F4EBD9" stroke="#000" stroke-width="3"/><text x="0" y="15" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="40">T</text></g><g transform="translate(184 72) rotate(-5)"><rect x="-30" y="-30" width="60" height="60" rx="10" fill="#F4EBD9" stroke="#000" stroke-width="3"/><text x="0" y="15" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="40">O</text></g><g transform="translate(244 90) rotate(9)"><rect x="-30" y="-30" width="60" height="60" rx="10" fill="#F4EBD9" stroke="#000" stroke-width="3"/><text x="0" y="15" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="40">P</text></g></svg></div>
+      <div>
+        <h1>Stop</h1>
+        <p class="sub">Sorteia a letra, todo mundo preenche as categorias no papel. Quem terminar primeiro grita STOP!</p>
+      </div>
+      <div class="painel">
+        <label style="margin-top:0">Categorias da rodada</label>
+        <div id="cats" class="chips"></div>
+        <label>Tempo</label>
+        <div id="tempos" class="opcoes-seg"></div>
+        <div class="chave" style="margin-top:12px;border-top:2px solid var(--linha)"><span>Tirar letras difíceis (K, Q, W, X, Y, Z)</span>
+          <label class="switch"><input type="checkbox" id="semDificeis" aria-label="Tirar letras difíceis"><i></i></label></div>
+      </div>
+      <div id="erroInicio" class="erro"></div>
+      <button id="btnComecar" class="btn primario">Começar</button>
+    </section>
+
+    <section id="telaRodada" class="oculto">
+      <div class="linha-info"><span id="infoRodada"></span><span id="infoUsadas"></span></div>
+      <div id="letra" class="letra-tile">?</div>
+      <div id="timer" class="timer-grande oculto">1:00</div>
+      <button id="btnSortear" class="btn primario">Sortear letra</button>
+      <button id="btnStop" class="btn perigo grande-acao oculto" style="font-size:34px !important;letter-spacing:.06em">STOP!</button>
+      <div class="painel"><ul id="listaCats" class="cats-stop"></ul></div>
+    </section>
+  </main>
+  <script type="module" src="st.js"></script>
+</body>
+</html>

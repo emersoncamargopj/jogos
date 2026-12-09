@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1C1A22">
+  <title>Verdade ou Desafio · emersonjogos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body style="--cor-jogo:#5B3F8C">
+  <main class="app">
+    <header class="topo">
+      <div class="topo-esq">
+        <button id="btnVoltar" class="icone-btn" type="button" aria-label="Voltar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button id="btnInicio" class="icone-btn" type="button" aria-label="Início">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+        </button>
+      </div>
+      <div class="topo-dir"><div id="usuario" class="oculto"><div id="avatar" class="avatar"></div></div></div>
+    </header>
+
+    <section id="telaCarregando"><p class="sub">Carregando…</p></section>
+
+    <section id="telaInicio" class="oculto">
+      <div class="heroi" style="background:#5B3F8C"><svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="lvd" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="14" fill="rgba(0,0,0,.14)"/></pattern></defs><rect width="300" height="160" fill="#5B3F8C"/><rect width="300" height="160" fill="url(#lvd)"/><circle cx="150" cy="80" r="62" fill="#3E2C63" stroke="#000" stroke-width="3"/><g transform="translate(150 80) rotate(35)"><rect x="-12" y="-6" width="24" height="52" rx="9" fill="#3BCEAC" stroke="#000" stroke-width="3"/><rect x="-6" y="-44" width="12" height="40" rx="4" fill="#3BCEAC" stroke="#000" stroke-width="3"/><rect x="-7" y="-50" width="14" height="8" rx="2" fill="#FFD23F" stroke="#000" stroke-width="2.5"/></g><g font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="26"><rect x="22" y="22" width="46" height="46" rx="10" fill="#F4EBD9" stroke="#000" stroke-width="3" transform="rotate(-8 45 45)"/><text x="45" y="55" text-anchor="middle" transform="rotate(-8 45 45)">V</text><rect x="232" y="92" width="46" height="46" rx="10" fill="#FFD23F" stroke="#000" stroke-width="3" transform="rotate(8 255 115)"/><text x="255" y="125" text-anchor="middle" transform="rotate(8 255 115)">D</text></g></svg></div>
+      <div>
+        <h1>Verdade ou Desafio</h1>
+        <p class="sub">A garrafa gira: o gargalo aponta quem responde e o fundo aponta quem pergunta.</p>
+      </div>
+      <div class="painel"><h2>Quem está na roda?</h2><div id="editor"></div></div>
+      <div class="painel">
+        <label style="margin-top:0">Nível das cartas</label>
+        <div id="niveis" class="niveis"></div>
+      </div>
+      <div id="erroInicio" class="erro"></div>
+      <button id="btnComecar" class="btn primario">Começar</button>
+    </section>
+
+    <section id="telaGarrafa" class="oculto">
+      <div class="mesa-garrafa" id="mesa">
+        <div class="garrafa" id="garrafa"><svg viewBox="0 0 46 190" aria-hidden="true">
+          <rect x="6" y="78" width="34" height="108" rx="13" fill="#3BCEAC" stroke="#000" stroke-width="3"/>
+          <rect x="14" y="16" width="18" height="70" rx="6" fill="#3BCEAC" stroke="#000" stroke-width="3"/>
+          <rect x="12" y="6" width="22" height="14" rx="3" fill="#FFD23F" stroke="#000" stroke-width="3"/>
+          <rect x="12" y="110" width="22" height="34" rx="4" fill="#F4EBD9" stroke="#000" stroke-width="2.5"/>
+        </svg></div>
+      </div>
+      <div id="anuncio" class="painel" style="text-align:center;min-height:86px;display:flex;flex-direction:column;justify-content:center">
+        <p class="sub" style="margin:0">Toque em girar e veja pra onde a garrafa aponta.</p>
+      </div>
+      <button id="btnGirar" class="btn primario grande-acao">Girar a garrafa</button>
+      <div id="escolha" class="botoes-lado oculto">
+        <button class="btn escuro" data-tipo="verdade" style="border-color:var(--verde)"><span style="font-family:var(--titulo);font-weight:800;font-size:26px;color:var(--verde)">Verdade</span></button>
+        <button class="btn perigo" data-tipo="desafio"><span style="font-family:var(--titulo);font-weight:800;font-size:26px">Desafio</span></button>
+      </div>
+    </section>
+
+    <section id="telaCarta" class="oculto">
+      <div class="linha-info"><span id="infoVez"></span><span id="infoNivel"></span></div>
+      <div id="carta" class="carta-grande"></div>
+      <p class="sub" style="margin:0;font-size:14px;text-align:center" id="dicaCarta"></p>
+      <button id="btnOutra" class="btn escuro">Sortear outra</button>
+      <button id="btnProxima" class="btn primario">Cumpriu! Girar de novo</button>
+    </section>
+  </main>
+  <script type="module" src="vd.js"></script>
+</body>
+</html>

@@ -3,9 +3,16 @@
 Sistema de jogos em HTML puro (sem build), com login por Google ou e-mail via Firebase.
 
 **Jogos**
-- **Impostor**: todo mundo recebe a mesma palavra, menos o impostor. Dois modos:
-  - *Neste celular*: passa o celular de mão em mão.
-  - *Online*: sala com código de 4 letras, cada um no seu celular (Firestore em tempo real).
+- **Impostor** (`impostor/`): todo mundo recebe a mesma palavra, menos o impostor. Neste celular ou online (salas no Firestore).
+- **Verdade ou Desafio** (`verdade-desafio/`): garrafa gira e aponta quem pergunta e quem responde. Cartas em `cartas.js`.
+- **Eu Nunca** (`eu-nunca/`): baralho de frases por nível. Frases em `frases.js`.
+- **Quem Sou Eu?** (`quem-sou-eu/`): celular na testa, cronômetro e placar.
+- **Mímica & Desenho** (`mimica/`): dois times, tempo por vez e placar.
+- **Stop** (`stop/`): roleta de letras, categorias e cronômetro.
+- **Dados** (`dados/`): d4 a d20, até 10 dados, com física de rolagem.
+- **Sorteios** (`sorteios/`): roleta de nomes, times, moeda, ordem e número.
+
+Peças comuns ficam em `js/base.js` (login, navegação, jogadores da mesa, cronômetro, carta que vira).
 
 ## Estrutura
 
@@ -19,7 +26,7 @@ impostor/             Jogo do Impostor (index.html, impostor.js, palavras.js)
 firestore.rules       Regras de segurança do banco
 ```
 
-Novo jogo = nova pasta (ex.: `forca/`) + um card no `index.html`.
+Novo jogo = nova pasta (ex.: `forca/`) + um card na vitrine do `index.html`.
 
 ## 1. Configurar o Firebase (uma vez)
 
