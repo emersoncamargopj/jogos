@@ -183,6 +183,7 @@ function criarPalco(el) {
         </button>
         <button type="button" class="btn escuro" data-carta="naosou">Não sou eu</button>
       </div>`;
+      const g = q(".giro"); g.classList.remove("pulo"); void g.offsetWidth; g.classList.add("pulo");
     },
     frente(html, resultado = false) { const f = q(".frente"); f.innerHTML = html; f.classList.toggle("resultado", resultado); },
     carimbo(t) { q(".frente-env .carimbo").textContent = t; },
