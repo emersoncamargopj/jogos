@@ -81,6 +81,11 @@ function criarPalco(el) {
       <div><div class="caso"></div><b>Impostor</b></div>
       <span class="carimbo">CONFIDENCIAL</span>
     </div>
+    <div class="relogio" aria-live="polite">
+      <svg viewBox="0 0 100 100" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<line x1="50" y1="8" x2="50" y2="${i % 3 ? 13 : 17}" stroke="#111" stroke-width="${i % 3 ? 2 : 3.5}" stroke-linecap="round" transform="rotate(${i * 30} 50 50)"/>`).join("")}</svg>
+      <span class="num"></span>
+      <i class="ponteiro"></i><b class="eixo"></b>
+    </div>
     <div class="aba">
       <svg viewBox="0 0 338 140" preserveAspectRatio="none" aria-hidden="true"><polygon points="2,2 336,2 169,136" fill="#C79D58" stroke="#000" stroke-width="3" stroke-linejoin="round"/></svg>
       <div class="selo"></div>
@@ -117,7 +122,7 @@ function criarPalco(el) {
     /** Enfileira uma ação qualquer (ex.: trocar o conteúdo da carta entre animações). */
     depois(fn) { fila = fila.then(fn).catch(() => {}); return fila; },
     get estado() { return estado; },
-    resetar() { el.className = "palco"; estado = "fechada"; fila = Promise.resolve(); },
+    resetar() { el.className = "palco"; estado = "fechada"; fila = Promise.resolve(); q(".relogio").classList.remove("ativo"); },
     verso(t) { q(".verso").innerHTML = `<span>${escapar(t)}</span>`; },
     versoNome(nome) {
       q(".verso").innerHTML = `<div class="verso-escolha">
@@ -128,6 +133,16 @@ function criarPalco(el) {
     },
     frente(html, resultado = false) { const f = q(".frente"); f.innerHTML = html; f.classList.toggle("resultado", resultado); },
     carimbo(t) { q(".frente-env .carimbo").textContent = t; },
+    /** Reloginho de ponteiro: gira uma volta em `seg` segundos com a contagem atrás. */
+    relogio(seg) {
+      const r = q(".relogio"), p = q(".ponteiro"), n = q(".num");
+      if (!seg) { r.classList.remove("ativo"); return; }
+      p.style.transition = "none"; p.style.transform = "rotate(0deg)";
+      n.textContent = seg; r.classList.add("ativo");
+      void p.offsetWidth;
+      p.style.transition = `transform ${seg}s linear`; p.style.transform = "rotate(360deg)";
+    },
+    relogioNumero(v) { q(".relogio .num").textContent = v; },
     caso(t) { q(".frente-env .caso").textContent = t; },
   };
 }
@@ -329,8 +344,9 @@ async function abrirCarta() {
   await palcoLocal.ir("virada");
   local.ocupado = false; renderNomes();
   let resta = local.cfg.tempoCarta || 5;
-  const pintar = () => { $("btnEsconder").textContent = `Fechando em ${resta}s · esconder agora`; };
-  pintar();
+  $("btnEsconder").textContent = "Esconder agora";
+  palcoLocal.relogio(resta);
+  const pintar = () => palcoLocal.relogioNumero(resta);
   clearInterval(contagemCarta);
   contagemCarta = setInterval(() => {
     resta--;
@@ -340,6 +356,7 @@ async function abrirCarta() {
 
 async function esconderCarta() {
   clearInterval(contagemCarta); contagemCarta = null;
+  palcoLocal.relogio(0);
   if (local.ocupado || local.atual === null || !local.cartaAberta) return;
   local.ocupado = true; renderNomes();
   await palcoLocal.ir("aberta");

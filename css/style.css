@@ -167,6 +167,12 @@ input:focus, select:focus { border-color: var(--destaque); }
 .frente .selo-final { margin-top: auto; align-self: flex-end; transform: rotate(-10deg); border: 3px solid #111; font-family: var(--titulo); font-weight: 800; font-size: 16px; padding: 4px 10px; letter-spacing: 0.1em; border-radius: 6px; }
 .palco .frente-env { position: absolute; left: 6px; right: 6px; bottom: 0; height: 200px; z-index: 3; background: var(--kraft); border: 3px solid #000; border-radius: 0 0 12px 12px; box-shadow: 6px 6px 0 #000; color: #111; padding: 0 18px 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
 .palco .frente-env b { display: block; font-family: var(--titulo); font-weight: 800; font-size: 26px; letter-spacing: -0.03em; }
+.relogio { position: absolute; left: 50%; bottom: 10px; width: 116px; height: 116px; margin-left: -58px; z-index: 7; border-radius: 50%; background: var(--creme); border: 3.5px solid #000; box-shadow: 5px 5px 0 #000; display: grid; place-items: center; opacity: 0; transform: scale(.6); pointer-events: none; transition: opacity .2s, transform .25s cubic-bezier(.2,1.4,.4,1); }
+.relogio.ativo { opacity: 1; transform: scale(1); }
+.relogio svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.relogio .num { font-family: var(--titulo); font-weight: 800; font-size: 64px; line-height: 1; color: #111; opacity: .22; }
+.relogio .ponteiro { position: absolute; left: 50%; top: 50%; width: 5px; height: 44px; margin-left: -2.5px; margin-top: -44px; background: var(--vermelho); border: 1.5px solid #000; border-radius: 3px; transform-origin: 50% 100%; }
+.relogio .eixo { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #111; }
 .palco .aba { position: absolute; left: 6px; right: 6px; top: 150px; height: 140px; z-index: 4; transform-origin: top center; transition: transform .55s cubic-bezier(.2,.8,.2,1); }
 .palco.aberta .aba { transform: rotateX(180deg); z-index: 1; }
 .palco .aba svg { display: block; width: 100%; height: 140px; }
@@ -183,5 +189,11 @@ input:focus, select:focus { border-color: var(--destaque); }
 .voto.marcado { background: var(--destaque); color: #111; border-color: #000; }
 
 @media (prefers-reduced-motion: reduce) {
-  .palco .carta, .palco .giro, .palco .aba { transition: none; }
+  .palco .carta, .palco .giro, .relogio { position: absolute; left: 50%; bottom: 10px; width: 116px; height: 116px; margin-left: -58px; z-index: 7; border-radius: 50%; background: var(--creme); border: 3.5px solid #000; box-shadow: 5px 5px 0 #000; display: grid; place-items: center; opacity: 0; transform: scale(.6); pointer-events: none; transition: opacity .2s, transform .25s cubic-bezier(.2,1.4,.4,1); }
+.relogio.ativo { opacity: 1; transform: scale(1); }
+.relogio svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.relogio .num { font-family: var(--titulo); font-weight: 800; font-size: 64px; line-height: 1; color: #111; opacity: .22; }
+.relogio .ponteiro { position: absolute; left: 50%; top: 50%; width: 5px; height: 44px; margin-left: -2.5px; margin-top: -44px; background: var(--vermelho); border: 1.5px solid #000; border-radius: 3px; transform-origin: 50% 100%; }
+.relogio .eixo { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #111; }
+.palco .aba { transition: none; }
 }
