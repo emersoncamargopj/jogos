@@ -13,7 +13,8 @@ let telaAtual = "telaCarregando";
 /* =====================================================================
    Navegação (voltar, início, encerrar)
    ===================================================================== */
-function ir(tela) {
+function ir(tela, voltando = false) {
+  if (tela !== telaAtual) document.querySelector("main").classList.toggle("tras", voltando);
   telaAtual = tela;
   document.querySelectorAll("main > section").forEach((s) => s.classList.toggle("oculto", s.id !== tela));
   const enc = $("btnEncerrar");
@@ -31,24 +32,24 @@ document.addEventListener("click", (e) => {
 const emPartida = () => (telaAtual === "telaPartida" && local.fase !== "resultado") || telaAtual === "telaOnline";
 
 async function acao(qual) {
-  if (qual === "menu") { encerrarLocal(); ir("telaMenu"); }
+  if (qual === "menu") { encerrarLocal(); ir("telaMenu", true); }
   if (qual === "inicio") { encerrarLocal(); location.href = "../"; }
-  if (qual === "sair-sala") { await sairDaSala(); ir("telaMenu"); }
+  if (qual === "sair-sala") { await sairDaSala(); ir("telaMenu", true); }
   if (qual === "sair-inicio") { await sairDaSala(); location.href = "../"; }
 }
 
 $("btnVoltar").onclick = async () => {
   switch (telaAtual) {
     case "telaMenu": case "telaCarregando": location.href = "../"; break;
-    case "telaLocalConfig": case "telaOnlineEntrar": ir("telaMenu"); break;
+    case "telaLocalConfig": case "telaOnlineEntrar": ir("telaMenu", true); break;
     case "telaPartida":
-      if (local.fase === "resultado" || confirm("Encerrar a partida?")) { encerrarLocal(); ir("telaLocalConfig"); }
+      if (local.fase === "resultado" || confirm("Encerrar a partida?")) { encerrarLocal(); ir("telaLocalConfig", true); }
       break;
-    case "telaSala": await sairDaSala(); ir("telaOnlineEntrar"); break;
+    case "telaSala": await sairDaSala(); ir("telaOnlineEntrar", true); break;
     case "telaOnline":
-      if (confirm("Sair da partida online?")) { await sairDaSala(); ir("telaMenu"); }
+      if (confirm("Sair da partida online?")) { await sairDaSala(); ir("telaMenu", true); }
       break;
-    default: ir("telaMenu");
+    default: ir("telaMenu", true);
   }
 };
 $("btnInicio").onclick = async () => {
@@ -59,11 +60,11 @@ $("btnInicio").onclick = async () => {
 };
 $("btnEncerrar").onclick = async () => {
   if (telaAtual === "telaPartida") {
-    if (local.fase === "resultado" || confirm("Encerrar a partida e voltar pro menu do Impostor?")) { encerrarLocal(); ir("telaMenu"); }
+    if (local.fase === "resultado" || confirm("Encerrar a partida e voltar pro menu do Impostor?")) { encerrarLocal(); ir("telaMenu", true); }
   } else if (telaAtual === "telaSala") {
-    await sairDaSala(); ir("telaOnlineEntrar");
+    await sairDaSala(); ir("telaOnlineEntrar", true);
   } else if (telaAtual === "telaOnline") {
-    if (confirm("Sair da partida e voltar pro menu do Impostor?")) { await sairDaSala(); ir("telaMenu"); }
+    if (confirm("Sair da partida e voltar pro menu do Impostor?")) { await sairDaSala(); ir("telaMenu", true); }
   }
 };
 
