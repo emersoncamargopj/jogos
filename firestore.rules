@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() { return request.auth != null; }
+    function hostDa(code) {
+      return get(/databases/$(database)/documents/rooms/$(code)).data.host == request.auth.uid;
+    }
+
+    // Salas do Impostor
+    match /rooms/{code} {
+      allow read: if logado();
+      allow create: if logado() && request.resource.data.host == request.auth.uid;
+      allow delete: if logado() && resource.data.host == request.auth.uid;
+
+      // O dono da sala pode tudo; os outros só mexem na própria entrada
+      // em "players" (entrar/sair) e no próprio voto em "votes".
+      allow update: if logado() && (
+        resource.data.host == request.auth.uid ||
+        (
+          request.resource.data.host == resource.data.host &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players', 'votes', 'host']) &&
+          request.resource.data.players.diff(resource.data.players).affectedKeys().hasOnly([request.auth.uid]) &&
+          request.resource.data.get('votes', {}).diff(resource.data.get('votes', {})).affectedKeys().hasOnly([request.auth.uid])
+        )
+      );
+
+      // Palavra de cada jogador: só ele mesmo lê; só o dono da sala escreve.
+      match /secrets/{uid} {
+        allow read: if logado() && request.auth.uid == uid;
+        allow write: if logado() && hostDa(code);
+      }
+
+      // Gabarito da rodada (quem é o impostor): só o dono da sala.
+      match /privado/{docId} {
+        allow read, write: if logado() && hostDa(code);
+      }
+    }
+
+    // Todo o resto fica fechado
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

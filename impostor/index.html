@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f0d1a">
+  <title>Impostor · emersonapps</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topo">
+      <a class="marca" href="../">emerson<span>jogos</span></a>
+      <div id="usuario" class="usuario oculto">
+        <span id="nomeUsuario"></span>
+        <div id="avatar" class="avatar"></div>
+      </div>
+    </header>
+
+    <section id="telaCarregando" class="centro"><p class="sub">Carregando…</p></section>
+
+    <!-- MENU -->
+    <section id="telaMenu" class="oculto">
+      <h1>🕵️ Impostor</h1>
+      <p class="sub">Todo mundo recebe a mesma palavra, menos o impostor. Cada um fala uma dica sobre a palavra, sem entregar demais. No fim, votem em quem vocês acham que é o impostor.</p>
+      <button class="btn" data-ir="telaLocalConfig">📱 Jogar neste celular</button>
+      <p class="placar" style="margin:6px 2px 14px">Passa o celular de mão em mão.</p>
+      <button class="btn fantasma" data-ir="telaOnlineEntrar">🌐 Jogar online</button>
+      <p class="placar" style="margin:6px 2px 0">Cada um no seu celular, com código de sala.</p>
+    </section>
+
+    <!-- LOCAL: CONFIG -->
+    <section id="telaLocalConfig" class="oculto">
+      <button class="voltar" data-ir="telaMenu">← Voltar</button>
+      <h1 style="margin-top:10px">Neste celular</h1>
+      <p class="sub">Adicione os jogadores (mínimo 3).</p>
+      <div class="cartao">
+        <form id="formJogador" class="linha">
+          <input id="novoJogador" placeholder="Nome do jogador" maxlength="20" autocomplete="off" style="flex:3">
+          <button class="btn pequeno" type="submit" style="flex:1;padding:13px">Adicionar</button>
+        </form>
+        <ul id="listaLocal" class="lista" style="margin-top:12px"></ul>
+      </div>
+      <div class="cartao" id="configLocal"></div>
+      <div id="erroLocal" class="erro"></div>
+      <button id="btnComecarLocal" class="btn">Começar</button>
+    </section>
+
+    <!-- LOCAL: VEZ DE CADA UM -->
+    <section id="telaLocalVez" class="oculto">
+      <p class="sub centro" id="vezProgresso"></p>
+      <div id="cartaLocal" class="carta"></div>
+      <button id="btnVez" class="btn"></button>
+    </section>
+
+    <!-- LOCAL: DISCUSSÃO -->
+    <section id="telaLocalJogo" class="oculto">
+      <div class="cartao centro">
+        <p class="sub" style="margin:0">Quem começa a dar dica:</p>
+        <p class="destaque" id="quemComeca"></p>
+      </div>
+      <div class="cartao">
+        <div class="timer" id="timerLocal">3:00</div>
+        <div class="linha">
+          <button id="btnTimer" class="btn fantasma">Iniciar cronômetro</button>
+          <button id="btnTimerZerar" class="btn fantasma">Zerar</button>
+        </div>
+      </div>
+      <p class="sub centro">Conversem, votem em voz alta e depois revelem.</p>
+      <button id="btnRevelarLocal" class="btn perigo">Revelar o impostor</button>
+    </section>
+
+    <!-- LOCAL: RESULTADO -->
+    <section id="telaLocalResultado" class="oculto">
+      <div class="carta impostor" id="resultadoLocal"></div>
+      <button id="btnNovaRodadaLocal" class="btn">Nova rodada</button>
+      <button class="btn fantasma" data-ir="telaLocalConfig">Mudar jogadores</button>
+    </section>
+
+    <!-- ONLINE: ENTRAR -->
+    <section id="telaOnlineEntrar" class="oculto">
+      <button class="voltar" data-ir="telaMenu">← Voltar</button>
+      <h1 style="margin-top:10px">Jogar online</h1>
+      <p class="sub">Crie uma sala e mande o código pra galera, ou entre numa sala.</p>
+      <div class="cartao">
+        <button id="btnCriarSala" class="btn">Criar sala</button>
+        <div class="ou">ou</div>
+        <form id="formEntrarSala">
+          <label for="codigoSala">Código da sala</label>
+          <input id="codigoSala" maxlength="4" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800;text-align:center;font-size:22px">
+          <button class="btn fantasma" type="submit">Entrar na sala</button>
+        </form>
+      </div>
+      <div id="erroOnline" class="erro"></div>
+    </section>
+
+    <!-- ONLINE: SALA -->
+    <section id="telaSala" class="oculto">
+      <button class="voltar" id="btnSairSala">← Sair da sala</button>
+      <div class="cartao centro" style="margin-top:10px">
+        <p class="sub" style="margin:0">Código da sala</p>
+        <div class="codigo" id="codigoAtual"></div>
+        <button id="btnCompartilhar" class="btn fantasma pequeno" style="margin:6px auto 0">Compartilhar convite</button>
+      </div>
+      <div class="cartao">
+        <h2>Jogadores <span class="placar" id="qtdJogadores"></span></h2>
+        <ul id="listaSala" class="lista"></ul>
+      </div>
+      <div class="cartao" id="configOnline"></div>
+      <p id="esperandoHost" class="sub centro oculto">Esperando o dono da sala começar…</p>
+      <div id="erroSala" class="erro"></div>
+      <button id="btnComecarOnline" class="btn oculto">Começar rodada</button>
+    </section>
+
+    <!-- ONLINE: JOGANDO -->
+    <section id="telaOnlineJogo" class="oculto">
+      <p class="sub centro" id="rodadaInfo"></p>
+      <div id="cartaOnline" class="carta"></div>
+      <button id="btnMostrarOnline" class="btn fantasma">Mostrar / esconder</button>
+      <div class="cartao centro" style="margin-top:14px">
+        <p class="sub" style="margin:0">Quem começa a dar dica:</p>
+        <p class="destaque" id="quemComecaOnline"></p>
+      </div>
+      <button id="btnIrVotacao" class="btn oculto">Ir para a votação</button>
+      <p id="esperandoVotacao" class="sub centro oculto">Quando todos derem suas dicas, o dono da sala abre a votação.</p>
+    </section>
+
+    <!-- ONLINE: VOTAÇÃO -->
+    <section id="telaVotacao" class="oculto">
+      <h1>Quem é o impostor?</h1>
+      <p class="sub" id="votosInfo"></p>
+      <div id="opcoesVoto"></div>
+      <button id="btnRevelarOnline" class="btn perigo oculto">Revelar resultado</button>
+    </section>
+
+    <!-- ONLINE: RESULTADO -->
+    <section id="telaResultadoOnline" class="oculto">
+      <div id="resultadoOnline" class="carta impostor"></div>
+      <div class="cartao" style="margin-top:14px">
+        <h2>Votos</h2>
+        <ul id="placarVotos" class="lista"></ul>
+      </div>
+      <button id="btnNovaRodadaOnline" class="btn oculto">Nova rodada</button>
+      <p id="esperandoNova" class="sub centro oculto">Esperando o dono da sala iniciar nova rodada…</p>
+    </section>
+  </main>
+  <script type="module" src="impostor.js"></script>
+</body>
+</html>
