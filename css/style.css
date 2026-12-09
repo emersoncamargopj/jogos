@@ -104,6 +104,7 @@ input:focus, select:focus { border-color: var(--destaque); }
 
 /* Cards de jogos (tela inicial) */
 .jogo-card { display: block; text-decoration: none; color: #111; background: var(--creme); border: 3px solid #000; border-radius: 18px; box-shadow: 6px 6px 0 #000; overflow: hidden; transform: rotate(-1deg); transition: transform .15s; }
+.jogo-card + .jogo-card { transform: rotate(1deg); }
 .jogo-card:hover { transform: rotate(0deg) translateY(-3px); }
 .jogo-card .arte { height: 160px; background-color: var(--vermelho); border-bottom: 3px solid #000; display: grid; place-items: center; }
 .mini-env { position: relative; width: 160px; height: 104px; background: var(--kraft); border: 3px solid #000; border-radius: 8px; box-shadow: 5px 5px 0 #000; transform: rotate(-6deg); overflow: hidden; }
@@ -229,3 +230,47 @@ main.tras > section { animation-name: entrar-tras; }
 .relogio .eixo { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #111; }
 .palco .aba { transition: none; }
 }
+
+/* ===================== DADOS ===================== */
+.bandeja { position: relative; min-height: 270px; background: #2B6B5E; border: 12px solid #8B5A2B; outline: 3px solid #000; border-radius: 22px; box-shadow: 6px 6px 0 #000, inset 0 0 0 3px #000, inset 0 10px 24px rgba(0,0,0,.35); padding: 22px 14px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 16px; }
+.bandeja .vazio { color: #CFE7DF; font-size: 15px; text-align: center; opacity: .8; }
+.dado { --tam: 72px; position: relative; width: var(--tam); height: var(--tam); padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; color: #111; transition: transform .25s; }
+.dado .cara { position: absolute; inset: 0; }
+.dado.d6 .cara { background: var(--creme); border: 3px solid #000; border-radius: 16%; box-shadow: 4px 4px 0 #000; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 14%; }
+.dado.d6 .cara i { width: 70%; height: 70%; margin: auto; border-radius: 50%; background: transparent; }
+.dado.d6 .cara i.on { background: #111; }
+.dado .cara svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(4px 4px 0 #000); }
+.dado .cara polygon { fill: var(--creme); stroke: #000; stroke-width: 5; stroke-linejoin: round; }
+.dado b { position: relative; font-family: var(--titulo); font-weight: 800; font-size: calc(var(--tam) * .36); line-height: 1; }
+.dado.d4 b { margin-top: 22%; font-size: calc(var(--tam) * .3); }
+.dado.travado .cara polygon { fill: var(--destaque); }
+.dado.travado.d6 .cara { background: var(--destaque); }
+.dado .cadeado { position: absolute; right: -8px; top: -8px; width: 26px; height: 26px; border-radius: 50%; background: #111; border: 2px solid var(--destaque); display: none; place-items: center; color: var(--destaque); }
+.dado.travado .cadeado { display: grid; }
+.dado.rolando { animation: rolar .9s cubic-bezier(.25,.6,.3,1) both; }
+@keyframes rolar {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  25% { transform: translate(var(--rx), calc(var(--ry) - 34px)) rotate(calc(var(--rot) * .45)) scale(1.08); }
+  60% { transform: translate(calc(var(--rx) * -.45), 8px) rotate(calc(var(--rot) * .85)) scale(.98); }
+  80% { transform: translate(0, -7px) rotate(calc(var(--rot) * .97)); }
+  100% { transform: translate(0, 0) rotate(var(--rot)); }
+}
+.placar-dados { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.soma { font-family: var(--titulo); font-weight: 800; font-size: 60px; line-height: 1; letter-spacing: -0.03em; }
+.soma.pulsa { animation: surgir .35s cubic-bezier(.2,1.4,.4,1); }
+.detalhe { color: var(--suave); font-size: 14px; text-align: right; max-width: 55%; }
+.tipos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.tipos button { height: 44px; border-radius: 10px; border: 2px solid var(--creme); background: var(--fundo); color: var(--creme); font: 700 15px "Rubik", sans-serif; cursor: pointer; }
+.tipos button.ativo { background: var(--destaque); color: #111; border-color: #000; }
+.historico li { font-size: 14px; }
+.historico li b { font-family: var(--titulo); font-size: 18px; }
+
+/* Arte do card Dados na tela inicial */
+.jogo-card .arte.mesa-dados { background: #2B6B5E; gap: 14px; display: flex; align-items: center; justify-content: center; }
+.mini-dado { width: 64px; height: 64px; background: var(--creme); border: 3px solid #000; border-radius: 12px; box-shadow: 4px 4px 0 #000; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 9px; }
+.mini-dado i { width: 10px; height: 10px; margin: auto; border-radius: 50%; }
+.mini-dado i.on { background: #111; }
+.mini-poli { width: 70px; height: 70px; position: relative; display: grid; place-items: center; }
+.mini-poli svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(4px 4px 0 #000); }
+.mini-poli b { position: relative; font-family: var(--titulo); font-weight: 800; font-size: 24px; color: #111; }
+@media (prefers-reduced-motion: reduce) { .dado.rolando { animation: none; } }
