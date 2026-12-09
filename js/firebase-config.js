@@ -1,11 +1,10 @@
-// Cole aqui a configuração do seu app Web do Firebase
-// (Console do Firebase > Configurações do projeto > Seus apps > Config).
+// Configuração do app Web do Firebase (projeto emersonjogos).
 // Esses valores são públicos por natureza; a segurança fica nas regras do Firestore.
 export const firebaseConfig = {
-  apiKey: "COLE_AQUI",
-  authDomain: "COLE_AQUI.firebaseapp.com",
-  projectId: "COLE_AQUI",
-  storageBucket: "COLE_AQUI.appspot.com",
-  messagingSenderId: "COLE_AQUI",
-  appId: "COLE_AQUI",
+  apiKey: "AIzaSyDHDo0jBIKRkj_ma36aCjMMA_wGpkJvn1g",
+  authDomain: "emersonjogos.firebaseapp.com",
+  projectId: "emersonjogos",
+  storageBucket: "emersonjogos.firebasestorage.app",
+  messagingSenderId: "918967387532",
+  appId: "1:918967387532:web:906caa92e5f5b47422c2a9",
 };
