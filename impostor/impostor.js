@@ -134,10 +134,10 @@ function htmlPapel(nome, seg) {
   }
   return `<span class="rotulo">${escapar(nome)} · ${escapar(seg.categoria)}</span>
     <span class="grande">${escapar(seg.palavra)}</span>
-    <span class="desc">Tem um infiltrado na mesa. Fale da senha sem entregar.</span>`;
+    <span class="desc">Tem um impostor na mesa. Fale da senha sem entregar.</span>`;
 }
 function htmlResultado(nomes, palavra, categoria, extra = "") {
-  return `<span class="rotulo">${nomes.length > 1 ? "Os infiltrados eram" : "O infiltrado era"}</span>
+  return `<span class="rotulo">${nomes.length > 1 ? "Os impostores eram" : "O impostor era"}</span>
     <span class="grande" style="font-size:${nomes.join(" e ").length > 12 ? 36 : 50}px">${nomes.map(escapar).join(" e ")}</span>
     <span class="desc">A senha era <b>${escapar(palavra)}</b> (${escapar(categoria)}).${extra}</span>
     <span class="selo-final">CASO ENCERRADO</span>`;
@@ -152,11 +152,11 @@ function renderConfig(el, cfg, editavel, nJogadores, aoMudar) {
   el.innerHTML = `
     <label for="cat-${el.id}" style="margin-top:0">Categoria</label>
     <select id="cat-${el.id}" ${editavel ? "" : "disabled"}>${opcoes}</select>
-    <div class="chave" style="margin-top:8px"><span>Infiltrados</span>
+    <div class="chave" style="margin-top:8px"><span>Impostores</span>
       <div class="contador">${editavel ? '<button type="button" data-d="-1" aria-label="Menos">−</button>' : ""}<b>${cfg.impostores}</b>${editavel ? '<button type="button" data-d="1" aria-label="Mais">+</button>' : ""}</div>
     </div>
-    <div class="chave"><span>Infiltrado vê a categoria</span>
-      <label class="switch"><input type="checkbox" aria-label="Infiltrado vê a categoria" ${cfg.dica ? "checked" : ""} ${editavel ? "" : "disabled"}><i></i></label>
+    <div class="chave"><span>Impostor vê a categoria</span>
+      <label class="switch"><input type="checkbox" aria-label="Impostor vê a categoria" ${cfg.dica ? "checked" : ""} ${editavel ? "" : "disabled"}><i></i></label>
     </div>`;
   if (!editavel) return;
   el.querySelector("select").onchange = (e) => aoMudar({ ...cfg, categoria: e.target.value });
@@ -616,7 +616,7 @@ function renderResultado() {
   const maisVotados = Object.keys(contagem).filter((id) => contagem[id] === max && max > 0);
   const pegou = maisVotados.length === 1 && r.impostores.includes(maisVotados[0]);
   if (on.faseVista !== "resultado") {
-    const extra = `<br><b>${pegou ? "Pegaram o infiltrado!" : "O infiltrado escapou!"}</b>`;
+    const extra = `<br><b>${pegou ? "Pegaram o impostor!" : "O impostor escapou!"}</b>`;
     palcoOnline.ir("fechada");
     palcoOnline.depois(() => {
       palcoOnline.verso("Resultado");
