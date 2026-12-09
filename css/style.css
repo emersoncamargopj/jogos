@@ -134,11 +134,14 @@ input:focus, select:focus { border-color: var(--destaque); }
 .capa.breve .corpo span { background: var(--creme); border: 2.5px solid #000; border-radius: 999px; padding: 6px 16px; font-weight: 700; font-size: 15px; }
 
 /* Palco: envelope + carta animados */
-.palco { position: relative; height: 380px; perspective: 1100px; overflow: hidden; flex-shrink: 0; }
+.palco { position: relative; height: 380px; perspective: 1100px; flex-shrink: 0; clip-path: inset(-300px -80px 0 -80px); }
 .palco .fundo { position: absolute; left: 6px; right: 6px; bottom: 0; height: 230px; background: var(--kraft3); border: 3px solid #000; border-radius: 12px; }
-.palco .carta { position: absolute; left: 34px; right: 34px; top: 4px; height: 296px; z-index: 2; perspective: 1000px; transform: translateY(200px) rotate(-1.5deg); transition: transform .55s cubic-bezier(.2,.8,.2,1); }
-.palco.fora .carta { transform: translateY(0) rotate(-1.5deg); }
-.palco.acima .carta { z-index: 5; }
+/* A carta tem 3 posições: dentro do envelope, no alto (acabou de sair) e na mesa (por cima do envelope) */
+.palco .carta { position: absolute; left: 34px; right: 34px; top: 4px; height: 296px; z-index: 2; perspective: 1000px; transform: translateY(200px) rotate(-1.5deg); transition: transform .6s cubic-bezier(.3,.7,.25,1); }
+.palco.alto .carta { transform: translateY(-125px) rotate(2.5deg); }
+.palco.mesa .carta { transform: translateY(0) rotate(-1.5deg); transition: transform .42s cubic-bezier(.3,1.25,.5,1); }
+.palco.frente-z .carta { z-index: 5; }
+.palco.rapido .carta { transition-duration: .34s; }
 .palco .giro { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.2,.8,.2,1); }
 .palco.virada .giro { transform: rotateY(180deg); }
 .face { position: absolute; inset: 0; border: 3px solid #000; border-radius: 18px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; }

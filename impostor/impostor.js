@@ -95,20 +95,35 @@ function criarPalco(el) {
   let estado = "fechada"; // fechada | aberta | virada
   let fila = Promise.resolve();
 
+  /* Tira a carta do envelope: sobe até sair por inteiro e só então desce por cima dele */
+  async function tirar(rapido) {
+    const t = rapido ? 340 : 620;
+    cl.toggle("rapido", rapido);
+    cl.add("alto"); await esperar(t);
+    cl.add("frente-z"); cl.remove("alto"); cl.add("mesa"); await esperar(rapido ? 340 : 430);
+    cl.remove("rapido");
+  }
+  /* Guarda a carta: sobe por cima do envelope e desce por dentro dele */
+  async function guardar(rapido) {
+    const t = rapido ? 340 : 600;
+    cl.toggle("rapido", rapido);
+    cl.remove("mesa"); cl.add("alto"); await esperar(t);
+    cl.remove("frente-z"); cl.remove("alto"); await esperar(t);
+    cl.remove("rapido");
+  }
+
   async function para(alvo) {
     if (alvo === "fechada") {
       if (estado === "virada") { cl.remove("virada"); await esperar(560); estado = "aberta"; }
       if (estado === "aberta") {
-        cl.remove("acima"); await esperar(30);
-        cl.remove("fora"); await esperar(560);
-        cl.remove("aberta"); await esperar(560);
+        await guardar(false);
+        cl.remove("aberta"); await esperar(520);
         estado = "fechada";
       }
     } else {
       if (estado === "fechada") {
-        cl.add("aberta"); await esperar(560);
-        cl.add("fora"); await esperar(560);
-        cl.add("acima");
+        cl.add("aberta"); await esperar(480);
+        await tirar(false);
         estado = "aberta";
       }
       if (alvo === "virada" && estado === "aberta") { await esperar(60); cl.add("virada"); await esperar(560); estado = "virada"; }
@@ -116,11 +131,23 @@ function criarPalco(el) {
     }
   }
 
+  /* Devolve a carta ao envelope e tira de novo (troca de jogador) */
+  async function recolocar(trocar) {
+    if (estado === "virada") { cl.remove("virada"); await esperar(560); estado = "aberta"; }
+    if (estado !== "aberta") { trocar(); return; }
+    await guardar(true);
+    trocar();
+    await esperar(120);
+    await tirar(true);
+  }
+
   return {
     /** Enfileira uma mudança de estado (as animações nunca se atropelam). */
     ir(alvo) { fila = fila.then(() => para(alvo)).catch(() => {}); return fila; },
     /** Enfileira uma ação qualquer (ex.: trocar o conteúdo da carta entre animações). */
     depois(fn) { fila = fila.then(fn).catch(() => {}); return fila; },
+    /** Guarda a carta no envelope, troca o conteúdo e tira de novo. */
+    recolocar(trocar) { fila = fila.then(() => recolocar(trocar)).catch(() => {}); return fila; },
     get estado() { return estado; },
     resetar() { el.className = "palco"; estado = "fechada"; fila = Promise.resolve(); q(".relogio").classList.remove("ativo"); },
     verso(t) { q(".verso").innerHTML = `<span>${escapar(t)}</span>`; },
@@ -375,8 +402,9 @@ async function esconderCarta() {
   local.ocupado = true; renderNomes();
   await palcoLocal.ir("aberta");
   local.vistos.add(local.atual); local.atual = null; local.cartaAberta = false;
-  palcoLocal.frente(""); palcoLocal.verso("Toque no seu nome");
-  local.ocupado = false; renderNomes(); infoLocal();
+  renderNomes(); infoLocal();
+  await palcoLocal.recolocar(() => { palcoLocal.frente(""); palcoLocal.verso("Toque no seu nome"); });
+  local.ocupado = false; renderNomes();
 }
 $("btnEsconder").onclick = esconderCarta;
 
