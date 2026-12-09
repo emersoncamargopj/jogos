@@ -64,6 +64,14 @@ sudo certbot --nginx -d jogos.emersonapps.com.br   # HTTPS (obrigatório pro log
 
 Para atualizar depois: `cd /var/www/jogos && sudo git pull`.
 
+**Login pelo próprio domínio:** o `authDomain` do Firebase é `jogos.emersonapps.com.br`, então o Nginx precisa repassar `/__/auth/` pro Firebase (evita o erro "login cancelado" em navegadores que bloqueiam cookies de terceiros):
+
+```nginx
+location /__/auth/ { proxy_pass https://emersonjogos.firebaseapp.com; proxy_ssl_server_name on; }
+```
+
+E no Google Cloud (APIs e serviços → Credenciais → cliente OAuth Web) o URI de redirecionamento `https://jogos.emersonapps.com.br/__/auth/handler` precisa estar autorizado.
+
 Se preferir em uma pasta (`emersonapps.com.br/jogos/`), use `location /jogos/ { alias /var/www/jogos/; }` no server existente — os caminhos do projeto são relativos e funcionam igual.
 
 ## Testar localmente
