@@ -142,19 +142,14 @@ input:focus, select:focus { border-color: var(--destaque); }
 .palco.mesa .carta { transform: translateY(0) rotate(-1.5deg); transition: transform var(--t-mesa) cubic-bezier(.3,1.2,.5,1); }
 .palco.frente-z .carta { z-index: 5; }
 .palco.rapido .carta { transition-duration: var(--t-rapido); }
-.palco .giro { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform var(--t-giro) cubic-bezier(.45,.05,.35,1); }
-.palco.virada .giro { transform: rotateY(180deg); }
-/* Troca qual face aparece exatamente no meio do giro (quando a carta está de lado).
-   Não depende de backface-visibility, que falha em alguns navegadores (iPhone) e mostrava o texto espelhado. */
-.palco .face.verso { visibility: visible; transition: visibility 0s linear var(--t-meio); }
-.palco.virada .face.verso { visibility: hidden; }
-.palco .face.frente { visibility: hidden; transition: visibility 0s linear var(--t-meio); }
-.palco.virada .face.frente { visibility: visible; }
-.face { position: absolute; inset: 0; border: 3px solid #000; border-radius: 18px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; }
+/* Giro 2D (encolhe → troca a face → estica): sem 3D, então nada aparece espelhado em nenhum navegador */
+.palco .giro { position: absolute; inset: 0; }
+.palco .face.frente { display: none; }
+.palco.virada .face.frente { display: flex; }
+.palco.virada .face.verso { display: none; }
+.face { position: absolute; inset: 0; border: 3px solid #000; border-radius: 18px; display: flex; flex-direction: column; }
 .face.verso { background-color: var(--vermelho); align-items: center; justify-content: center; box-shadow: 6px 6px 0 #000; }
 .face.verso span { background: var(--creme); color: #111; border: 2.5px solid #000; border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 16px; }
-.face.verso * { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.palco.virada .btn.abrir-carta { animation: none; }
 .face.verso .nome-verso { background: var(--creme); color: #111; border: 3px solid #000; border-radius: 16px; padding: 12px 20px; text-align: center; box-shadow: 4px 4px 0 #000; max-width: 85%; }
 .face.verso .nome-verso small { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; }
 .face.verso .nome-verso b { display: block; font-family: var(--titulo); font-weight: 800; font-size: 38px; line-height: 1.05; letter-spacing: -0.03em; overflow-wrap: anywhere; }
@@ -168,7 +163,7 @@ input:focus, select:focus { border-color: var(--destaque); }
 .segmento { display: flex; gap: 8px; }
 .segmento button { min-width: 52px; height: 40px; border-radius: 10px; border: 2px solid var(--creme); background: var(--fundo); color: var(--creme); font: 700 15px "Rubik", sans-serif; cursor: pointer; }
 .segmento button.ativo { background: var(--destaque); color: #111; border-color: #000; }
-.face.frente { transform: rotateY(180deg); background: var(--creme); color: #111; padding: 22px 20px; gap: 10px; }
+.face.frente { background: var(--creme); color: #111; padding: 22px 20px; gap: 10px; }
 .face.frente.resultado { background: var(--destaque); }
 .frente .rotulo { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; border-bottom: 3px solid var(--destaque); padding-bottom: 6px; text-transform: uppercase; }
 .frente.resultado .rotulo { border-color: #111; }

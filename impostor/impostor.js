@@ -98,6 +98,18 @@ function criarPalco(el) {
   /* Tempos (ms) — os mesmos das variáveis --t-* do CSS do palco */
   const T = { giro: 800, subir: 900, mesa: 600, rapido: 500, aba: 750 };
 
+  /* Vira a carta: encolhe até ficar de lado, troca a face e estica de novo */
+  async function girar(paraFrente) {
+    const g = q(".giro"), meio = T.giro / 2;
+    g.style.transition = `transform ${meio}ms cubic-bezier(.55,0,.8,.3)`;
+    g.style.transform = "scale(0.03, 1.04)";
+    await esperar(meio);
+    cl.toggle("virada", paraFrente);
+    g.style.transition = `transform ${meio}ms cubic-bezier(.2,.7,.45,1)`;
+    g.style.transform = "scale(1, 1)";
+    await esperar(meio);
+  }
+
   /* Tira a carta do envelope: sobe até sair por inteiro e só então desce por cima dele */
   async function tirar(rapido) {
     cl.toggle("rapido", rapido);
@@ -116,7 +128,7 @@ function criarPalco(el) {
 
   async function para(alvo) {
     if (alvo === "fechada") {
-      if (estado === "virada") { cl.remove("virada"); await esperar(T.giro); estado = "aberta"; }
+      if (estado === "virada") { await girar(false); estado = "aberta"; }
       if (estado === "aberta") {
         await guardar(false);
         cl.remove("aberta"); await esperar(T.aba);
@@ -128,14 +140,14 @@ function criarPalco(el) {
         await tirar(false);
         estado = "aberta";
       }
-      if (alvo === "virada" && estado === "aberta") { await esperar(60); cl.add("virada"); await esperar(T.giro); estado = "virada"; }
-      if (alvo === "aberta" && estado === "virada") { cl.remove("virada"); await esperar(T.giro); estado = "aberta"; }
+      if (alvo === "virada" && estado === "aberta") { await esperar(60); await girar(true); estado = "virada"; }
+      if (alvo === "aberta" && estado === "virada") { await girar(false); estado = "aberta"; }
     }
   }
 
   /* Devolve a carta ao envelope e tira de novo (troca de jogador) */
   async function recolocar(trocar) {
-    if (estado === "virada") { cl.remove("virada"); await esperar(T.giro); estado = "aberta"; }
+    if (estado === "virada") { await girar(false); estado = "aberta"; }
     if (estado !== "aberta") { trocar(); return; }
     await guardar(true);
     trocar();
@@ -151,7 +163,11 @@ function criarPalco(el) {
     /** Guarda a carta no envelope, troca o conteúdo e tira de novo. */
     recolocar(trocar) { fila = fila.then(() => recolocar(trocar)).catch(() => {}); return fila; },
     get estado() { return estado; },
-    resetar() { el.className = "palco"; estado = "fechada"; fila = Promise.resolve(); q(".relogio").classList.remove("ativo"); },
+    resetar() {
+      el.className = "palco"; estado = "fechada"; fila = Promise.resolve();
+      q(".relogio").classList.remove("ativo");
+      const g = q(".giro"); g.style.transition = "none"; g.style.transform = "";
+    },
     verso(t) { q(".verso").innerHTML = `<span>${escapar(t)}</span>`; },
     /** Só o nome, sem botões (usado durante o giro da carta). */
     versoSoNome(nome) {
