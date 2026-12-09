@@ -124,6 +124,10 @@ function criarPalco(el) {
     get estado() { return estado; },
     resetar() { el.className = "palco"; estado = "fechada"; fila = Promise.resolve(); q(".relogio").classList.remove("ativo"); },
     verso(t) { q(".verso").innerHTML = `<span>${escapar(t)}</span>`; },
+    /** Só o nome, sem botões (usado durante o giro da carta). */
+    versoSoNome(nome) {
+      q(".verso").innerHTML = `<div class="verso-escolha"><div class="nome-verso"><small>CARTA DE</small><b style="font-size:${tamanhoNome(nome)}px">${escapar(nome)}</b></div></div>`;
+    },
     versoNome(nome) {
       q(".verso").innerHTML = `<div class="verso-escolha">
         <div class="nome-verso"><small>CARTA DE</small><b style="font-size:${tamanhoNome(nome)}px">${escapar(nome)}</b></div>
@@ -349,6 +353,8 @@ let contagemCarta = null;
 async function abrirCarta() {
   if (local.ocupado || local.atual === null || local.cartaAberta) return;
   local.ocupado = true; local.cartaAberta = true; renderNomes();
+  /* tira os botões do verso antes de girar: o botão animado vazava no giro */
+  palcoLocal.versoSoNome(local.jogadores[local.atual]);
   await palcoLocal.ir("virada");
   local.ocupado = false; renderNomes();
   let resta = local.cfg.tempoCarta || 5;

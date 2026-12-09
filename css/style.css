@@ -144,6 +144,8 @@ input:focus, select:focus { border-color: var(--destaque); }
 .face { position: absolute; inset: 0; border: 3px solid #000; border-radius: 18px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; }
 .face.verso { background-color: var(--vermelho); align-items: center; justify-content: center; box-shadow: 6px 6px 0 #000; }
 .face.verso span { background: var(--creme); color: #111; border: 2.5px solid #000; border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 16px; }
+.face.verso * { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.palco.virada .btn.abrir-carta { animation: none; }
 .face.verso .nome-verso { background: var(--creme); color: #111; border: 3px solid #000; border-radius: 16px; padding: 12px 20px; text-align: center; box-shadow: 4px 4px 0 #000; max-width: 85%; }
 .face.verso .nome-verso small { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; }
 .face.verso .nome-verso b { display: block; font-family: var(--titulo); font-weight: 800; font-size: 38px; line-height: 1.05; letter-spacing: -0.03em; overflow-wrap: anywhere; }
