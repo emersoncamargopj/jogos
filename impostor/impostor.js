@@ -95,17 +95,19 @@ function criarPalco(el) {
   let estado = "fechada"; // fechada | aberta | virada
   let fila = Promise.resolve();
 
+  /* Tempos (ms) — os mesmos das variáveis --t-* do CSS do palco */
+  const T = { giro: 800, subir: 900, mesa: 600, rapido: 500, aba: 750 };
+
   /* Tira a carta do envelope: sobe até sair por inteiro e só então desce por cima dele */
   async function tirar(rapido) {
-    const t = rapido ? 340 : 620;
     cl.toggle("rapido", rapido);
-    cl.add("alto"); await esperar(t);
-    cl.add("frente-z"); cl.remove("alto"); cl.add("mesa"); await esperar(rapido ? 340 : 430);
+    cl.add("alto"); await esperar(rapido ? T.rapido : T.subir);
+    cl.add("frente-z"); cl.remove("alto"); cl.add("mesa"); await esperar(rapido ? T.rapido : T.mesa);
     cl.remove("rapido");
   }
   /* Guarda a carta: sobe por cima do envelope e desce por dentro dele */
   async function guardar(rapido) {
-    const t = rapido ? 340 : 600;
+    const t = rapido ? T.rapido : T.subir;
     cl.toggle("rapido", rapido);
     cl.remove("mesa"); cl.add("alto"); await esperar(t);
     cl.remove("frente-z"); cl.remove("alto"); await esperar(t);
@@ -114,30 +116,30 @@ function criarPalco(el) {
 
   async function para(alvo) {
     if (alvo === "fechada") {
-      if (estado === "virada") { cl.remove("virada"); await esperar(560); estado = "aberta"; }
+      if (estado === "virada") { cl.remove("virada"); await esperar(T.giro); estado = "aberta"; }
       if (estado === "aberta") {
         await guardar(false);
-        cl.remove("aberta"); await esperar(520);
+        cl.remove("aberta"); await esperar(T.aba);
         estado = "fechada";
       }
     } else {
       if (estado === "fechada") {
-        cl.add("aberta"); await esperar(480);
+        cl.add("aberta"); await esperar(T.aba);
         await tirar(false);
         estado = "aberta";
       }
-      if (alvo === "virada" && estado === "aberta") { await esperar(60); cl.add("virada"); await esperar(560); estado = "virada"; }
-      if (alvo === "aberta" && estado === "virada") { cl.remove("virada"); await esperar(560); estado = "aberta"; }
+      if (alvo === "virada" && estado === "aberta") { await esperar(60); cl.add("virada"); await esperar(T.giro); estado = "virada"; }
+      if (alvo === "aberta" && estado === "virada") { cl.remove("virada"); await esperar(T.giro); estado = "aberta"; }
     }
   }
 
   /* Devolve a carta ao envelope e tira de novo (troca de jogador) */
   async function recolocar(trocar) {
-    if (estado === "virada") { cl.remove("virada"); await esperar(560); estado = "aberta"; }
+    if (estado === "virada") { cl.remove("virada"); await esperar(T.giro); estado = "aberta"; }
     if (estado !== "aberta") { trocar(); return; }
     await guardar(true);
     trocar();
-    await esperar(120);
+    await esperar(200);
     await tirar(true);
   }
 
