@@ -102,6 +102,23 @@ input:focus, select:focus { border-color: var(--destaque); }
 .leque .l3 b { font-family: var(--titulo); font-weight: 800; font-size: 64px; line-height: 1; }
 .leque .l3 small { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; }
 
+/* Cards de jogos (tela inicial) */
+.jogo-card { display: block; text-decoration: none; color: #111; background: var(--creme); border: 3px solid #000; border-radius: 18px; box-shadow: 6px 6px 0 #000; overflow: hidden; transform: rotate(-1deg); transition: transform .15s; }
+.jogo-card:hover { transform: rotate(0deg) translateY(-3px); }
+.jogo-card .arte { height: 160px; background-color: var(--vermelho); border-bottom: 3px solid #000; display: grid; place-items: center; }
+.mini-env { position: relative; width: 160px; height: 104px; background: var(--kraft); border: 3px solid #000; border-radius: 8px; box-shadow: 5px 5px 0 #000; transform: rotate(-6deg); overflow: hidden; }
+.mini-env svg { position: absolute; left: 0; top: 0; width: 100%; height: 60px; display: block; }
+.mini-env i { position: absolute; left: 50%; top: 46px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--lacre); border: 3px solid #000; }
+.jogo-card .info { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.titulo-jogo { font-family: var(--titulo); font-weight: 800; font-size: 30px; line-height: 1; letter-spacing: -0.03em; }
+.meta { font-size: 13px; color: #444; margin-top: 4px; }
+.jogar { background: var(--destaque); border: 2.5px solid #000; border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 15px; box-shadow: 3px 3px 0 #000; white-space: nowrap; }
+.em-breve { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.verso-jogo { height: 150px; border: 3px solid #000; border-radius: 16px; display: grid; place-items: center; box-shadow: 5px 5px 0 #000; }
+.verso-jogo:first-child { transform: rotate(-2deg); }
+.verso-jogo:last-child { transform: rotate(2deg); }
+.verso-jogo span { background: var(--creme); color: #111; border: 2.5px solid #000; border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 14px; }
+
 /* Envelope (capa) */
 .capa { display: block; position: relative; height: 250px; text-decoration: none; color: #111; }
 .capa .corpo { position: absolute; left: 4px; right: 10px; top: 6px; bottom: 6px; transform: rotate(-1.5deg); background: var(--kraft); border: 3px solid #000; border-radius: 12px; box-shadow: 6px 6px 0 #000; overflow: hidden; transition: transform .2s; }
