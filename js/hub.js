@@ -21,7 +21,7 @@ aoMudarUsuario((user) => {
     const volta = destinoVolta();
     if (volta) { location.replace(volta); return; }
     mostrarUsuario(user);
-    $("saudacao").textContent = `Oi, ${nomeDe(user).split(" ")[0]}! 👋`;
+    $("saudacao").textContent = `Oi, ${nomeDe(user).split(" ")[0]}.`;
     $("telaLogin").classList.add("oculto");
     $("telaJogos").classList.remove("oculto");
   } else {

@@ -5,8 +5,8 @@ export function mostrarUsuario(user) {
   const box = document.getElementById("usuario");
   if (!box) return;
   const nome = nomeDe(user);
-  document.getElementById("nomeUsuario").textContent = nome.split(" ")[0];
   const av = document.getElementById("avatar");
+  av.title = nome;
   av.textContent = "";
   if (user.photoURL) {
     const img = document.createElement("img");

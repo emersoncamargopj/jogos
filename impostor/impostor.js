@@ -6,53 +6,157 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 let usuario = null;
+let telaAtual = "telaCarregando";
 
-/* ---------- Navegação ---------- */
+/* =====================================================================
+   Navegação (voltar, início, encerrar)
+   ===================================================================== */
 function ir(tela) {
+  telaAtual = tela;
   document.querySelectorAll("main > section").forEach((s) => s.classList.toggle("oculto", s.id !== tela));
+  const enc = $("btnEncerrar");
+  enc.classList.toggle("oculto", !["telaPartida", "telaOnline", "telaSala"].includes(tela));
+  enc.textContent = tela === "telaSala" ? "Sair da sala" : "Encerrar partida";
   window.scrollTo(0, 0);
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-ir]");
   if (b) ir(b.dataset.ir);
+  const a = e.target.closest("[data-acao]");
+  if (a) acao(a.dataset.acao);
 });
+
+const emPartida = () => (telaAtual === "telaPartida" && local.fase !== "resultado") || telaAtual === "telaOnline";
+
+async function acao(qual) {
+  if (qual === "menu") { encerrarLocal(); ir("telaMenu"); }
+  if (qual === "inicio") { encerrarLocal(); location.href = "../"; }
+  if (qual === "sair-sala") { await sairDaSala(); ir("telaMenu"); }
+  if (qual === "sair-inicio") { await sairDaSala(); location.href = "../"; }
+}
+
+$("btnVoltar").onclick = async () => {
+  switch (telaAtual) {
+    case "telaMenu": case "telaCarregando": location.href = "../"; break;
+    case "telaLocalConfig": case "telaOnlineEntrar": ir("telaMenu"); break;
+    case "telaPartida":
+      if (local.fase === "resultado" || confirm("Encerrar a partida?")) { encerrarLocal(); ir("telaLocalConfig"); }
+      break;
+    case "telaSala": await sairDaSala(); ir("telaOnlineEntrar"); break;
+    case "telaOnline":
+      if (confirm("Sair da partida online?")) { await sairDaSala(); ir("telaMenu"); }
+      break;
+    default: ir("telaMenu");
+  }
+};
+$("btnInicio").onclick = async () => {
+  if (emPartida() && !confirm("Sair da partida e ir pro início?")) return;
+  encerrarLocal();
+  if (on.codigo) await sairDaSala();
+  location.href = "../";
+};
+$("btnEncerrar").onclick = async () => {
+  if (telaAtual === "telaPartida") {
+    if (local.fase === "resultado" || confirm("Encerrar a partida e voltar pro menu do Impostor?")) { encerrarLocal(); ir("telaMenu"); }
+  } else if (telaAtual === "telaSala") {
+    await sairDaSala(); ir("telaOnlineEntrar");
+  } else if (telaAtual === "telaOnline") {
+    if (confirm("Sair da partida e voltar pro menu do Impostor?")) { await sairDaSala(); ir("telaMenu"); }
+  }
+};
+
+/* =====================================================================
+   Palco: envelope + carta, com animações
+   ===================================================================== */
+function criarPalco(el) {
+  el.innerHTML = `
+    <div class="fundo"></div>
+    <div class="carta"><div class="giro">
+      <div class="face verso listras"><span></span></div>
+      <div class="face frente"></div>
+    </div></div>
+    <div class="frente-env">
+      <div><div class="caso"></div><b>Impostor</b></div>
+      <span class="carimbo">CONFIDENCIAL</span>
+    </div>
+    <div class="aba">
+      <svg viewBox="0 0 338 140" preserveAspectRatio="none" aria-hidden="true"><polygon points="2,2 336,2 169,136" fill="#C79D58" stroke="#000" stroke-width="3" stroke-linejoin="round"/></svg>
+      <div class="selo"></div>
+    </div>`;
+  const q = (s) => el.querySelector(s);
+  const cl = el.classList;
+  let estado = "fechada"; // fechada | aberta | virada
+  let fila = Promise.resolve();
+
+  async function para(alvo) {
+    if (alvo === "fechada") {
+      if (estado === "virada") { cl.remove("virada"); await esperar(560); estado = "aberta"; }
+      if (estado === "aberta") {
+        cl.remove("acima"); await esperar(30);
+        cl.remove("fora"); await esperar(560);
+        cl.remove("aberta"); await esperar(560);
+        estado = "fechada";
+      }
+    } else {
+      if (estado === "fechada") {
+        cl.add("aberta"); await esperar(560);
+        cl.add("fora"); await esperar(560);
+        cl.add("acima");
+        estado = "aberta";
+      }
+      if (alvo === "virada" && estado === "aberta") { await esperar(60); cl.add("virada"); await esperar(560); estado = "virada"; }
+      if (alvo === "aberta" && estado === "virada") { cl.remove("virada"); await esperar(560); estado = "aberta"; }
+    }
+  }
+
+  return {
+    /** Enfileira uma mudança de estado (as animações nunca se atropelam). */
+    ir(alvo) { fila = fila.then(() => para(alvo)).catch(() => {}); return fila; },
+    /** Enfileira uma ação qualquer (ex.: trocar o conteúdo da carta entre animações). */
+    depois(fn) { fila = fila.then(fn).catch(() => {}); return fila; },
+    get estado() { return estado; },
+    resetar() { el.className = "palco"; estado = "fechada"; fila = Promise.resolve(); },
+    verso(t) { q(".verso span").textContent = t; },
+    frente(html, resultado = false) { const f = q(".frente"); f.innerHTML = html; f.classList.toggle("resultado", resultado); },
+    carimbo(t) { q(".frente-env .carimbo").textContent = t; },
+    caso(t) { q(".frente-env .caso").textContent = t; },
+  };
+}
+
+function htmlPapel(nome, seg) {
+  if (seg.impostor) {
+    const cat = seg.categoria ? `Categoria: <b style="color:#111">${escapar(seg.categoria)}</b>. ` : "";
+    return `<span class="rotulo vermelho">${escapar(nome)} · sua função</span>
+      <span class="grande impostor">Impostor</span>
+      <span class="desc">Você não sabe a senha. ${cat}Disfarça.</span>`;
+  }
+  return `<span class="rotulo">${escapar(nome)} · ${escapar(seg.categoria)}</span>
+    <span class="grande">${escapar(seg.palavra)}</span>
+    <span class="desc">Tem um infiltrado na mesa. Fale da senha sem entregar.</span>`;
+}
+function htmlResultado(nomes, palavra, categoria, extra = "") {
+  return `<span class="rotulo">${nomes.length > 1 ? "Os infiltrados eram" : "O infiltrado era"}</span>
+    <span class="grande" style="font-size:${nomes.join(" e ").length > 12 ? 36 : 50}px">${nomes.map(escapar).join(" e ")}</span>
+    <span class="desc">A senha era <b>${escapar(palavra)}</b> (${escapar(categoria)}).${extra}</span>
+    <span class="selo-final">CASO ENCERRADO</span>`;
+}
 
 const maxImpostores = (n) => Math.max(1, Math.floor((n - 1) / 2));
 
-/* ---------- Carta (palavra ou impostor) ---------- */
-function htmlCarta(segredo) {
-  if (segredo.impostor) {
-    const dica = segredo.categoria
-      ? `Categoria: <b>${escapar(segredo.categoria)}</b>`
-      : "Você não sabe a palavra. Disfarça!";
-    return `<div class="emoji">🤫</div><div class="grande">IMPOSTOR</div><div class="categoria">${dica}</div>`;
-  }
-  return `<div class="categoria">Categoria: ${escapar(segredo.categoria)}</div>
-    <div class="grande">${escapar(segredo.palavra)}</div>
-    <div class="placar">Não deixe o impostor descobrir!</div>`;
-}
-function pintarCarta(el, segredo) {
-  el.className = "carta" + (segredo.impostor ? " impostor" : "");
-  el.innerHTML = htmlCarta(segredo);
-}
-function cartaVirada(el, texto) {
-  el.className = "carta";
-  el.innerHTML = `<div class="emoji">🂠</div><div class="categoria">${texto}</div>`;
-}
-
-/* ---------- Configuração da partida (categoria, impostores, dica) ---------- */
+/* ---------- Configuração da partida ---------- */
 function renderConfig(el, cfg, editavel, nJogadores, aoMudar) {
   const opcoes = ["Aleatória", ...NOMES_CATEGORIAS]
     .map((c) => `<option ${c === cfg.categoria ? "selected" : ""}>${escapar(c)}</option>`).join("");
   el.innerHTML = `
-    <label style="margin-top:0">Categoria</label>
-    <select ${editavel ? "" : "disabled"}>${opcoes}</select>
-    <div class="chave" style="margin-top:8px"><span>Impostores</span>
-      <div class="contador">${editavel ? '<button type="button" data-d="-1">−</button>' : ""}<b>${cfg.impostores}</b>${editavel ? '<button type="button" data-d="1">+</button>' : ""}</div>
+    <label for="cat-${el.id}" style="margin-top:0">Categoria</label>
+    <select id="cat-${el.id}" ${editavel ? "" : "disabled"}>${opcoes}</select>
+    <div class="chave" style="margin-top:8px"><span>Infiltrados</span>
+      <div class="contador">${editavel ? '<button type="button" data-d="-1" aria-label="Menos">−</button>' : ""}<b>${cfg.impostores}</b>${editavel ? '<button type="button" data-d="1" aria-label="Mais">+</button>' : ""}</div>
     </div>
-    <div class="chave"><span>Impostor vê a categoria</span>
-      <label class="switch"><input type="checkbox" ${cfg.dica ? "checked" : ""} ${editavel ? "" : "disabled"}><i></i></label>
+    <div class="chave"><span>Infiltrado vê a categoria</span>
+      <label class="switch"><input type="checkbox" aria-label="Infiltrado vê a categoria" ${cfg.dica ? "checked" : ""} ${editavel ? "" : "disabled"}><i></i></label>
     </div>`;
   if (!editavel) return;
   el.querySelector("select").onchange = (e) => aoMudar({ ...cfg, categoria: e.target.value });
@@ -60,8 +164,7 @@ function renderConfig(el, cfg, editavel, nJogadores, aoMudar) {
   el.querySelectorAll("[data-d]").forEach((b) => {
     b.onclick = () => {
       const max = maxImpostores(Math.max(nJogadores, 3));
-      const v = Math.min(max, Math.max(1, cfg.impostores + Number(b.dataset.d)));
-      aoMudar({ ...cfg, impostores: v });
+      aoMudar({ ...cfg, impostores: Math.min(max, Math.max(1, cfg.impostores + Number(b.dataset.d))) });
     };
   });
 }
@@ -70,9 +173,7 @@ function renderConfig(el, cfg, editavel, nJogadores, aoMudar) {
    MODO LOCAL (um celular)
    ===================================================================== */
 const ARMAZ = "impostor.local";
-function lerLocal() {
-  try { return JSON.parse(localStorage.getItem(ARMAZ)) || {}; } catch { return {}; }
-}
+function lerLocal() { try { return JSON.parse(localStorage.getItem(ARMAZ)) || {}; } catch { return {}; } }
 function salvarLocal() {
   try { localStorage.setItem(ARMAZ, JSON.stringify({ jogadores: local.jogadores, cfg: local.cfg })); } catch { /* sem armazenamento */ }
 }
@@ -80,21 +181,18 @@ const salvo = lerLocal();
 const local = {
   jogadores: Array.isArray(salvo.jogadores) ? salvo.jogadores : [],
   cfg: { categoria: "Aleatória", impostores: 1, dica: true, ...(salvo.cfg || {}) },
-  rodada: null,
-  vez: 0,
-  mostrando: false,
+  rodada: null, n: 0, fase: "config", vistos: new Set(), atual: null, ocupado: false,
 };
+const palcoLocal = criarPalco($("palcoLocal"));
 
 function renderLocalConfig() {
   $("listaLocal").innerHTML = local.jogadores.map((n, i) =>
-    `<li><span>${escapar(n)}</span><button class="x" data-rem="${i}" aria-label="Remover">×</button></li>`).join("")
-    || '<li><span class="placar">Nenhum jogador ainda</span></li>';
+    `<li><span>${escapar(n)}</span><button class="x" data-rem="${i}" aria-label="Remover ${escapar(n)}">×</button></li>`).join("")
+    || '<li><span style="color:var(--apagado)">Ninguém na mesa ainda</span></li>';
   $("listaLocal").querySelectorAll("[data-rem]").forEach((b) => {
     b.onclick = () => { local.jogadores.splice(Number(b.dataset.rem), 1); salvarLocal(); renderLocalConfig(); };
   });
-  renderConfig($("configLocal"), local.cfg, true, local.jogadores.length, (cfg) => {
-    local.cfg = cfg; salvarLocal(); renderLocalConfig();
-  });
+  renderConfig($("configLocal"), local.cfg, true, local.jogadores.length, (cfg) => { local.cfg = cfg; salvarLocal(); renderLocalConfig(); });
 }
 
 $("formJogador").onsubmit = (e) => {
@@ -102,16 +200,31 @@ $("formJogador").onsubmit = (e) => {
   const nome = $("novoJogador").value.trim();
   $("erroLocal").textContent = "";
   if (!nome) return;
-  if (local.jogadores.some((j) => j.toLowerCase() === nome.toLowerCase())) {
-    $("erroLocal").textContent = "Já tem um jogador com esse nome.";
-    return;
-  }
+  if (local.jogadores.length >= 20) { $("erroLocal").textContent = "Máximo de 20 jogadores."; return; }
+  if (local.jogadores.some((j) => j.toLowerCase() === nome.toLowerCase())) { $("erroLocal").textContent = "Já tem alguém com esse nome."; return; }
   local.jogadores.push(nome);
   $("novoJogador").value = "";
-  salvarLocal();
-  renderLocalConfig();
+  salvarLocal(); renderLocalConfig();
   $("novoJogador").focus();
 };
+
+function blocoLocal(qual) {
+  ["Fechada", "Cartas", "Discussao", "Resultado"].forEach((b) => $("bloco" + b).classList.toggle("oculto", b !== qual));
+}
+function infoLocal() {
+  const total = local.jogadores.length;
+  $("infoRodada").textContent = `Impostor · Rodada ${local.n}`;
+  $("infoStatus").textContent = {
+    fechada: "Pasta lacrada", cartas: `${local.vistos.size} de ${total} já viram`,
+    discussao: "Hora de investigar", revelando: "Abrindo…", resultado: "Caso encerrado",
+  }[local.fase] || "";
+}
+
+function encerrarLocal() {
+  zerarTimer();
+  local.fase = "config"; local.atual = null; local.ocupado = false;
+  palcoLocal.resetar();
+}
 
 function comecarLocal() {
   const n = local.jogadores.length;
@@ -119,36 +232,90 @@ function comecarLocal() {
   $("erroLocal").textContent = "";
   const qtd = Math.min(local.cfg.impostores, maxImpostores(n));
   const { categoria, palavra } = sortearPalavra(local.cfg.categoria);
-  const impostores = embaralhar([...Array(n).keys()]).slice(0, qtd);
-  local.rodada = { categoria, palavra, impostores, comeca: Math.floor(Math.random() * n) };
-  local.vez = 0;
-  local.mostrando = false;
-  renderVez();
-  ir("telaLocalVez");
-}
-
-function renderVez() {
-  const { jogadores, rodada, vez } = local;
-  $("vezProgresso").textContent = `Jogador ${vez + 1} de ${jogadores.length}`;
-  if (!local.mostrando) {
-    cartaVirada($("cartaLocal"), `Passe o celular para<br><span class="destaque" style="color:var(--texto)">${escapar(jogadores[vez])}</span>`);
-    $("btnVez").textContent = `Sou ${jogadores[vez]}, ver minha palavra`;
-  } else {
-    const ehImpostor = rodada.impostores.includes(vez);
-    pintarCarta($("cartaLocal"), ehImpostor
-      ? { impostor: true, categoria: local.cfg.dica ? rodada.categoria : null }
-      : { impostor: false, categoria: rodada.categoria, palavra: rodada.palavra });
-    $("btnVez").textContent = vez < jogadores.length - 1 ? "Esconder e passar" : "Esconder e começar";
-  }
-}
-
-$("btnVez").onclick = () => {
-  if (!local.mostrando) { local.mostrando = true; renderVez(); return; }
-  local.mostrando = false;
-  if (local.vez < local.jogadores.length - 1) { local.vez++; renderVez(); return; }
-  $("quemComeca").textContent = local.jogadores[local.rodada.comeca];
+  local.rodada = { categoria, palavra, impostores: embaralhar([...Array(n).keys()]).slice(0, qtd), comeca: Math.floor(Math.random() * n) };
+  local.n++;
+  local.fase = "fechada"; local.vistos = new Set(); local.atual = null; local.ocupado = false;
   zerarTimer();
-  ir("telaLocalJogo");
+  palcoLocal.resetar();
+  palcoLocal.caso(`CASO Nº ${String(local.n).padStart(2, "0")}`);
+  palcoLocal.carimbo("CONFIDENCIAL");
+  palcoLocal.verso("Toque no seu nome");
+  palcoLocal.frente("");
+  $("textoFechada").textContent = `${n} jogadores na mesa. Abram a pasta pra receber as cartas.`;
+  blocoLocal("Fechada"); infoLocal();
+  ir("telaPartida");
+}
+$("btnComecarLocal").onclick = comecarLocal;
+$("btnNovaRodada").onclick = comecarLocal;
+
+$("btnAbrir").onclick = async () => {
+  if (local.ocupado) return;
+  local.ocupado = true;
+  await palcoLocal.ir("aberta");
+  palcoLocal.carimbo("ABERTO");
+  local.fase = "cartas"; local.ocupado = false;
+  renderNomes(); blocoLocal("Cartas"); infoLocal();
+};
+
+const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+function renderNomes() {
+  $("nomesLocal").innerHTML = local.jogadores.map((nome, i) => {
+    const visto = local.vistos.has(i), ativo = local.atual === i;
+    const bloq = visto || (local.atual !== null && !ativo) || local.ocupado;
+    return `<button class="nome-btn ${ativo ? "ativo" : ""} ${visto ? "visto" : ""}" data-j="${i}" ${bloq ? "disabled" : ""}>${visto ? CHECK : ""}${escapar(nome)}</button>`;
+  }).join("");
+  $("nomesLocal").querySelectorAll("[data-j]").forEach((b) => { b.onclick = () => escolher(Number(b.dataset.j)); });
+  const todos = local.vistos.size === local.jogadores.length;
+  $("btnEsconder").classList.toggle("oculto", local.atual === null);
+  $("btnFechar").classList.toggle("oculto", !(todos && local.atual === null));
+}
+
+async function escolher(i) {
+  if (local.fase !== "cartas" || local.ocupado || local.atual !== null || local.vistos.has(i)) return;
+  const { rodada, jogadores, cfg } = local;
+  const impostor = rodada.impostores.includes(i);
+  local.atual = i; local.ocupado = true;
+  palcoLocal.verso(`Carta de ${jogadores[i]}`);
+  palcoLocal.frente(htmlPapel(jogadores[i], impostor
+    ? { impostor: true, categoria: cfg.dica ? rodada.categoria : null }
+    : { impostor: false, categoria: rodada.categoria, palavra: rodada.palavra }));
+  renderNomes();
+  await palcoLocal.ir("virada");
+  local.ocupado = false; renderNomes();
+}
+
+$("btnEsconder").onclick = async () => {
+  if (local.ocupado || local.atual === null) return;
+  local.ocupado = true; renderNomes();
+  await palcoLocal.ir("aberta");
+  local.vistos.add(local.atual); local.atual = null;
+  palcoLocal.frente(""); palcoLocal.verso("Toque no seu nome");
+  local.ocupado = false; renderNomes(); infoLocal();
+};
+
+$("btnFechar").onclick = async () => {
+  if (local.ocupado) return;
+  local.ocupado = true; $("btnFechar").disabled = true;
+  await palcoLocal.ir("fechada");
+  $("btnFechar").disabled = false;
+  palcoLocal.carimbo("EM INVESTIGAÇÃO");
+  $("quemComeca").textContent = local.jogadores[local.rodada.comeca];
+  local.fase = "discussao"; local.ocupado = false;
+  zerarTimer(); blocoLocal("Discussao"); infoLocal();
+};
+
+$("btnRevelar").onclick = async () => {
+  if (local.ocupado) return;
+  local.ocupado = true; zerarTimer();
+  const { rodada, jogadores } = local;
+  local.fase = "revelando"; infoLocal();
+  blocoLocal(null);
+  palcoLocal.verso("Resultado");
+  palcoLocal.frente(htmlResultado(rodada.impostores.map((i) => jogadores[i]), rodada.palavra, rodada.categoria), true);
+  palcoLocal.carimbo("ABERTO");
+  await palcoLocal.ir("virada");
+  local.fase = "resultado"; local.ocupado = false;
+  blocoLocal("Resultado"); infoLocal();
 };
 
 /* Cronômetro da discussão */
@@ -161,7 +328,7 @@ function pintarTimer() {
 }
 function zerarTimer() {
   clearInterval(intervalo); intervalo = null; restante = TEMPO;
-  $("btnTimer").textContent = "Iniciar cronômetro"; pintarTimer();
+  $("btnTimer").textContent = "Iniciar"; pintarTimer();
 }
 $("btnTimer").onclick = () => {
   if (intervalo) { clearInterval(intervalo); intervalo = null; $("btnTimer").textContent = "Continuar"; return; }
@@ -177,31 +344,16 @@ $("btnTimer").onclick = () => {
 };
 $("btnTimerZerar").onclick = zerarTimer;
 
-$("btnRevelarLocal").onclick = () => {
-  zerarTimer();
-  const { rodada, jogadores } = local;
-  const nomes = rodada.impostores.map((i) => escapar(jogadores[i])).join(" e ");
-  $("resultadoLocal").innerHTML = `
-    <div class="emoji">🕵️</div>
-    <div class="categoria">${rodada.impostores.length > 1 ? "Os impostores eram" : "O impostor era"}</div>
-    <div class="grande">${nomes}</div>
-    <div class="categoria" style="margin-top:10px">A palavra era <b style="color:var(--texto)">${escapar(rodada.palavra)}</b> (${escapar(rodada.categoria)})</div>`;
-  ir("telaLocalResultado");
-};
-$("btnComecarLocal").onclick = comecarLocal;
-$("btnNovaRodadaLocal").onclick = comecarLocal;
-
 /* =====================================================================
    MODO ONLINE (salas no Firestore)
    ===================================================================== */
-const on = { codigo: null, sala: null, segredo: null, pararSala: null, pararSegredo: null, mostrando: false, rodadaVista: 0, revelando: false };
+const on = { codigo: null, sala: null, segredo: null, pararSala: null, pararSegredo: null, revelando: false, rodadaVista: 0, faseVista: null };
+const palcoOnline = criarPalco($("palcoOnline"));
 const refSala = (c = on.codigo) => doc(db, "rooms", c);
 const souHost = () => on.sala && on.sala.host === usuario.uid;
 const LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 
-function eu() {
-  return { nome: nomeDe(usuario).slice(0, 20), foto: usuario.photoURL || null, t: Date.now() };
-}
+function eu() { return { nome: nomeDe(usuario).slice(0, 16), foto: usuario.photoURL || null, t: Date.now() }; }
 function erroOnline(msg) { $("erroOnline").textContent = msg; }
 
 $("btnCriarSala").onclick = async () => {
@@ -215,27 +367,20 @@ $("btnCriarSala").onclick = async () => {
     }
     if (!codigo) throw new Error("sem código");
     await setDoc(refSala(codigo), {
-      host: usuario.uid,
-      status: "lobby",
-      players: { [usuario.uid]: eu() },
+      host: usuario.uid, status: "lobby", players: { [usuario.uid]: eu() },
       config: { categoria: "Aleatória", impostores: 1, dica: true },
-      rodada: { n: 0 },
-      votes: {},
-      criadoEm: serverTimestamp(),
+      rodada: { n: 0 }, votes: {}, criadoEm: serverTimestamp(),
     });
     escutarSala(codigo);
   } catch (e) {
     console.error(e);
-    erroOnline("Não deu para criar a sala. Confira a conexão e a configuração do Firebase.");
+    erroOnline("Não deu pra criar a sala. Confira a conexão.");
   } finally {
     $("btnCriarSala").disabled = false;
   }
 };
 
-$("formEntrarSala").onsubmit = (e) => {
-  e.preventDefault();
-  entrarSala($("codigoSala").value.trim().toUpperCase());
-};
+$("formEntrarSala").onsubmit = (e) => { e.preventDefault(); entrarSala($("codigoSala").value.trim().toUpperCase()); };
 
 async function entrarSala(codigo) {
   erroOnline("");
@@ -249,7 +394,7 @@ async function entrarSala(codigo) {
     escutarSala(codigo);
   } catch (e) {
     console.error(e);
-    erroOnline("Não deu para entrar na sala.");
+    erroOnline("Não deu pra entrar na sala.");
     ir("telaOnlineEntrar");
   }
 }
@@ -261,7 +406,8 @@ function pararEscutas() {
 
 function escutarSala(codigo) {
   pararEscutas();
-  on.codigo = codigo; on.sala = null; on.segredo = null; on.rodadaVista = 0;
+  on.codigo = codigo; on.sala = null; on.segredo = null; on.rodadaVista = 0; on.faseVista = null;
+  palcoOnline.resetar();
   history.replaceState(null, "", `?sala=${codigo}`);
   on.pararSala = onSnapshot(refSala(codigo), (snap) => {
     if (!snap.exists() || !snap.data().players?.[usuario.uid]) {
@@ -282,59 +428,63 @@ function sairLocalmente(msg) {
   on.codigo = null; on.sala = null;
   history.replaceState(null, "", location.pathname);
   erroOnline(msg || "");
-  ir("telaOnlineEntrar");
+  if (["telaSala", "telaOnline"].includes(telaAtual)) ir("telaOnlineEntrar");
 }
 
-$("btnSairSala").onclick = async () => {
+async function sairDaSala() {
   const { codigo, sala } = on;
-  if (!codigo || !sala) return sairLocalmente();
-  const outros = Object.keys(sala.players).filter((id) => id !== usuario.uid);
+  if (!codigo) return;
+  pararEscutas();
   try {
-    pararEscutas();
-    if (souHost() && outros.length === 0) {
-      await deleteDoc(refSala(codigo));
-    } else {
-      const mud = { [`players.${usuario.uid}`]: deleteField(), [`votes.${usuario.uid}`]: deleteField() };
-      if (souHost()) mud.host = outros[0];
-      await updateDoc(refSala(codigo), mud);
+    if (sala) {
+      const outros = Object.keys(sala.players).filter((id) => id !== usuario.uid);
+      if (souHost() && outros.length === 0) {
+        await deleteDoc(refSala(codigo));
+      } else {
+        const mud = { [`players.${usuario.uid}`]: deleteField(), [`votes.${usuario.uid}`]: deleteField() };
+        if (souHost()) mud.host = outros[0];
+        await updateDoc(refSala(codigo), mud);
+      }
     }
   } catch (e) { console.error(e); }
-  sairLocalmente();
-};
+  on.codigo = null; on.sala = null;
+  history.replaceState(null, "", location.pathname);
+}
 
 $("btnCompartilhar").onclick = async () => {
   const url = `${location.origin}${location.pathname}?sala=${on.codigo}`;
-  const texto = `Bora jogar Impostor! Sala ${on.codigo}`;
+  const texto = `Bora jogar Impostor! Caso ${on.codigo}`;
   try {
     if (navigator.share) await navigator.share({ title: "Impostor", text: texto, url });
     else { await navigator.clipboard.writeText(`${texto}: ${url}`); $("btnCompartilhar").textContent = "Link copiado!"; }
   } catch { /* cancelado */ }
 };
 
-function jogadoresOrdenados() {
-  return Object.entries(on.sala.players).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
-}
+const jogadoresOrdenados = () => Object.entries(on.sala.players).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
 const nomeJogador = (id) => on.sala.players[id]?.nome || "Alguém que saiu";
 
 function renderSala() {
   const s = on.sala;
   if (s.status === "lobby") return renderLobby();
-  if (s.status === "jogando") return renderJogando();
-  if (s.status === "votacao") return renderVotacao();
-  if (s.status === "resultado") return renderResultado();
+  if (on.rodadaVista !== s.rodada.n) novaRodadaOnline();
+  if (s.status === "jogando") renderJogando();
+  else if (s.status === "votacao") renderVotacao();
+  else if (s.status === "resultado") renderResultado();
+  on.faseVista = s.status;
 }
 
 function renderLobby() {
   const s = on.sala, host = souHost();
   const lista = jogadoresOrdenados();
+  on.faseVista = "lobby";
   $("codigoAtual").textContent = on.codigo;
   $("qtdJogadores").textContent = `(${lista.length})`;
-  $("listaSala").innerHTML = lista.map(([id, p]) => `<li><span>${escapar(p.nome)}${id === usuario.uid ? " (você)" : ""}</span>${id === s.host ? '<span class="etiqueta host">dono</span>' : ""}</li>`).join("");
+  $("listaSala").innerHTML = lista.map(([id, p]) => `<li><span>${escapar(p.nome)}${id === usuario.uid ? " (você)" : ""}</span>${id === s.host ? '<span class="etiqueta dono">dono</span>' : ""}</li>`).join("");
   renderConfig($("configOnline"), s.config, host, lista.length, (cfg) => updateDoc(refSala(), { config: cfg }).catch(console.error));
   $("btnComecarOnline").classList.toggle("oculto", !host);
   $("esperandoHost").classList.toggle("oculto", host);
   $("btnComecarOnline").disabled = lista.length < 3;
-  $("btnComecarOnline").textContent = lista.length < 3 ? `Precisa de ${3 - lista.length} jogador(es) a mais` : "Começar rodada";
+  $("btnComecarOnline").textContent = lista.length < 3 ? `Falta ${3 - lista.length} jogador(es)` : "Lacrar as pastas e começar";
   ir("telaSala");
 }
 
@@ -351,8 +501,7 @@ $("btnComecarOnline").onclick = async () => {
     const n = (s.rodada?.n || 0) + 1;
     const lote = writeBatch(db);
     ids.forEach((id) => {
-      const imp = impostores.includes(id);
-      lote.set(doc(db, "rooms", on.codigo, "secrets", id), imp
+      lote.set(doc(db, "rooms", on.codigo, "secrets", id), impostores.includes(id)
         ? { rodada: n, impostor: true, categoria: s.config.dica ? categoria : null, palavra: null }
         : { rodada: n, impostor: false, categoria, palavra });
     });
@@ -360,60 +509,88 @@ $("btnComecarOnline").onclick = async () => {
     lote.update(refSala(), {
       status: "jogando",
       rodada: { n, comeca: ids[Math.floor(Math.random() * ids.length)], participantes: ids },
-      votes: {},
-      resultado: deleteField(),
+      votes: {}, resultado: deleteField(),
     });
     await lote.commit();
   } catch (e) {
     console.error(e);
-    $("erroSala").textContent = "Não deu para começar a rodada.";
+    $("erroSala").textContent = "Não deu pra começar a rodada.";
     $("btnComecarOnline").disabled = false;
   }
 };
 
+function blocoOnline(qual) {
+  ["Jogo", "Votacao", "Resultado"].forEach((b) => $("onBloco" + b).classList.toggle("oculto", b !== qual));
+}
+
+function novaRodadaOnline() {
+  on.rodadaVista = on.sala.rodada.n;
+  palcoOnline.resetar();
+  palcoOnline.caso(`CASO Nº ${on.codigo}`);
+  palcoOnline.carimbo("CONFIDENCIAL");
+  palcoOnline.verso(`Carta de ${nomeDe(usuario).split(" ")[0]}`);
+  palcoOnline.frente("");
+}
+
+function segredoAtual() {
+  return on.segredo && on.segredo.rodada === on.sala.rodada.n ? on.segredo : null;
+}
+
 function renderJogando() {
   const s = on.sala, host = souHost();
   const participa = s.rodada.participantes?.includes(usuario.uid);
-  if (on.rodadaVista !== s.rodada.n) { on.rodadaVista = s.rodada.n; on.mostrando = false; }
-  $("rodadaInfo").textContent = `Rodada ${s.rodada.n} · sala ${on.codigo}`;
-  const seg = on.segredo && on.segredo.rodada === s.rodada.n ? on.segredo : null;
-  if (!participa) {
-    cartaVirada($("cartaOnline"), "Você entrou no meio da rodada.<br>Espere a próxima!");
-    $("btnMostrarOnline").classList.add("oculto");
-  } else if (!seg) {
-    cartaVirada($("cartaOnline"), "Recebendo sua palavra…");
-    $("btnMostrarOnline").classList.add("oculto");
-  } else {
-    $("btnMostrarOnline").classList.remove("oculto");
-    if (on.mostrando) pintarCarta($("cartaOnline"), seg);
-    else cartaVirada($("cartaOnline"), "Toque em <b>Mostrar</b> para ver sua palavra.<br>Cuidado com quem está do lado!");
+  const seg = segredoAtual();
+  $("onInfoRodada").textContent = `Impostor · Rodada ${s.rodada.n}`;
+  $("onInfoStatus").textContent = palcoOnline.estado === "fechada" ? "Pasta lacrada" : "Pasta aberta";
+  if (seg) palcoOnline.frente(htmlPapel(nomeDe(usuario).split(" ")[0], seg));
+  const b = $("btnOnCarta");
+  if (!participa) { b.disabled = true; b.textContent = "Você entrou no meio · espere a próxima"; }
+  else if (!seg) { b.disabled = true; b.textContent = "Recebendo sua carta…"; }
+  else {
+    b.disabled = false;
+    b.textContent = { fechada: "Abrir minha pasta", aberta: "Ver minha carta", virada: "Esconder carta" }[palcoOnline.estado];
   }
-  $("quemComecaOnline").textContent = nomeJogador(s.rodada.comeca) + (s.rodada.comeca === usuario.uid ? " (você)" : "");
+  $("onQuemComeca").textContent = nomeJogador(s.rodada.comeca) + (s.rodada.comeca === usuario.uid ? " (você)" : "");
   $("btnIrVotacao").classList.toggle("oculto", !host);
-  $("esperandoVotacao").classList.toggle("oculto", host);
-  ir("telaOnlineJogo");
+  $("onEsperaVotacao").classList.toggle("oculto", host);
+  blocoOnline("Jogo");
+  ir("telaOnline");
 }
-$("btnMostrarOnline").onclick = () => { on.mostrando = !on.mostrando; renderJogando(); };
+
+$("btnOnCarta").onclick = async () => {
+  const b = $("btnOnCarta");
+  b.disabled = true;
+  const alvo = { fechada: "aberta", aberta: "virada", virada: "aberta" }[palcoOnline.estado];
+  await palcoOnline.ir(alvo);
+  if (palcoOnline.estado !== "fechada") palcoOnline.carimbo("ABERTO");
+  if (on.sala?.status === "jogando") renderJogando();
+};
 $("btnIrVotacao").onclick = () => updateDoc(refSala(), { status: "votacao" }).catch(console.error);
 
 function renderVotacao() {
   const s = on.sala, host = souHost();
+  if (on.faseVista !== "votacao") {
+    palcoOnline.ir("fechada").then(() => palcoOnline.carimbo("EM INVESTIGAÇÃO"));
+  }
   const participantes = (s.rodada.participantes || []).filter((id) => s.players[id]);
   const votos = s.votes || {};
   const jaVotaram = participantes.filter((id) => votos[id]).length;
   const participa = participantes.includes(usuario.uid);
+  $("onInfoRodada").textContent = `Impostor · Rodada ${s.rodada.n}`;
+  $("onInfoStatus").textContent = "Hora de investigar";
   $("votosInfo").textContent = participa
-    ? `${jaVotaram} de ${participantes.length} votaram. Você pode mudar o voto até revelar.`
-    : `Você está assistindo esta rodada. ${jaVotaram} de ${participantes.length} votaram.`;
+    ? `${jaVotaram} de ${participantes.length} votaram. Dá pra mudar o voto até revelar.`
+    : `Você está assistindo. ${jaVotaram} de ${participantes.length} votaram.`;
   $("opcoesVoto").innerHTML = participantes.filter((id) => id !== usuario.uid).map((id) =>
-    `<button class="btn voto ${votos[usuario.uid] === id ? "marcado" : ""}" data-voto="${id}" ${participa ? "" : "disabled"}>
+    `<button class="btn escuro voto ${votos[usuario.uid] === id ? "marcado" : ""}" data-voto="${id}" ${participa ? "" : "disabled"}>
       <span>${escapar(nomeJogador(id))}</span>${votos[id] ? '<span class="etiqueta votou">votou</span>' : ""}
     </button>`).join("");
   $("opcoesVoto").querySelectorAll("[data-voto]").forEach((b) => {
     b.onclick = () => updateDoc(refSala(), { [`votes.${usuario.uid}`]: b.dataset.voto }).catch(console.error);
   });
   $("btnRevelarOnline").classList.toggle("oculto", !host);
-  ir("telaVotacao");
+  blocoOnline("Votacao");
+  ir("telaOnline");
   if (host && participantes.length && jaVotaram === participantes.length) revelarOnline();
 }
 
@@ -438,19 +615,24 @@ function renderResultado() {
   const max = Math.max(0, ...Object.values(contagem));
   const maisVotados = Object.keys(contagem).filter((id) => contagem[id] === max && max > 0);
   const pegou = maisVotados.length === 1 && r.impostores.includes(maisVotados[0]);
-  const nomes = r.impostores.map((id) => escapar(nomeJogador(id))).join(" e ");
-  const euImpostor = r.impostores.includes(usuario.uid);
-  $("resultadoOnline").innerHTML = `
-    <div class="emoji">${pegou ? "🎯" : "😈"}</div>
-    <div class="destaque">${pegou ? "Pegaram o impostor!" : "O impostor escapou!"}</div>
-    <div class="categoria">${r.impostores.length > 1 ? "Os impostores eram" : "O impostor era"}</div>
-    <div class="grande">${nomes}${euImpostor ? " (você)" : ""}</div>
-    <div class="categoria" style="margin-top:8px">A palavra era <b style="color:var(--texto)">${escapar(r.palavra)}</b> (${escapar(r.categoria)})</div>`;
+  if (on.faseVista !== "resultado") {
+    const extra = `<br><b>${pegou ? "Pegaram o infiltrado!" : "O infiltrado escapou!"}</b>`;
+    palcoOnline.ir("fechada");
+    palcoOnline.depois(() => {
+      palcoOnline.verso("Resultado");
+      palcoOnline.frente(htmlResultado(r.impostores.map(nomeJogador), r.palavra, r.categoria, extra), true);
+      palcoOnline.carimbo("ABERTO");
+    });
+    palcoOnline.ir("virada");
+  }
+  $("onInfoRodada").textContent = `Impostor · Rodada ${s.rodada.n}`;
+  $("onInfoStatus").textContent = "Caso encerrado";
   const ordem = (s.rodada.participantes || []).slice().sort((a, b) => (contagem[b] || 0) - (contagem[a] || 0));
-  $("placarVotos").innerHTML = ordem.map((id) => `<li><span>${r.impostores.includes(id) ? "🕵️ " : ""}${escapar(nomeJogador(id))}</span><span class="etiqueta">${contagem[id] || 0} voto(s)</span></li>`).join("");
+  $("placarVotos").innerHTML = ordem.map((id) => `<li><span>${r.impostores.includes(id) ? '<b style="color:var(--vermelho)">●</b> ' : ""}${escapar(nomeJogador(id))}${id === usuario.uid ? " (você)" : ""}</span><span class="etiqueta">${contagem[id] || 0} voto(s)</span></li>`).join("");
   $("btnNovaRodadaOnline").classList.toggle("oculto", !host);
-  $("esperandoNova").classList.toggle("oculto", host);
-  ir("telaResultadoOnline");
+  $("onEsperaNova").classList.toggle("oculto", host);
+  blocoOnline("Resultado");
+  ir("telaOnline");
 }
 $("btnNovaRodadaOnline").onclick = () =>
   updateDoc(refSala(), { status: "lobby", votes: {}, resultado: deleteField() }).catch(console.error);
@@ -464,8 +646,10 @@ aoMudarUsuario((user) => {
     location.replace("../?volta=" + encodeURIComponent("impostor/" + location.search));
     return;
   }
+  const primeiraVez = !usuario;
   usuario = user;
   mostrarUsuario(user);
+  if (!primeiraVez) return;
   const sala = new URLSearchParams(location.search).get("sala");
   if (sala) { ir("telaOnlineEntrar"); entrarSala(sala.toUpperCase()); }
   else ir("telaMenu");

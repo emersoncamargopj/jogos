@@ -3,145 +3,171 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f0d1a">
-  <title>Impostor · emersonapps</title>
+  <meta name="theme-color" content="#1C1A22">
+  <title>Impostor · emersonjogos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
   <main class="app">
     <header class="topo">
-      <a class="marca" href="../">emerson<span>jogos</span></a>
-      <div id="usuario" class="usuario oculto">
-        <span id="nomeUsuario"></span>
-        <div id="avatar" class="avatar"></div>
+      <div class="topo-esq">
+        <button id="btnVoltar" class="icone-btn" type="button" aria-label="Voltar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button id="btnInicio" class="icone-btn" type="button" aria-label="Início">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+        </button>
+      </div>
+      <div class="topo-dir">
+        <button id="btnEncerrar" class="pilula-perigo oculto" type="button">Encerrar partida</button>
+        <div id="usuario" class="oculto"><div id="avatar" class="avatar"></div></div>
       </div>
     </header>
 
-    <section id="telaCarregando" class="centro"><p class="sub">Carregando…</p></section>
+    <section id="telaCarregando"><p class="sub">Carregando…</p></section>
 
-    <!-- MENU -->
+    <!-- MENU DO IMPOSTOR -->
     <section id="telaMenu" class="oculto">
-      <h1>🕵️ Impostor</h1>
-      <p class="sub">Todo mundo recebe a mesma palavra, menos o impostor. Cada um fala uma dica sobre a palavra, sem entregar demais. No fim, votem em quem vocês acham que é o impostor.</p>
-      <button class="btn" data-ir="telaLocalConfig">📱 Jogar neste celular</button>
-      <p class="placar" style="margin:6px 2px 14px">Passa o celular de mão em mão.</p>
-      <button class="btn fantasma" data-ir="telaOnlineEntrar">🌐 Jogar online</button>
-      <p class="placar" style="margin:6px 2px 0">Cada um no seu celular, com código de sala.</p>
+      <div>
+        <h1>Impostor</h1>
+        <p class="sub">Todo mundo recebe a mesma senha, menos o infiltrado. Cada um dá uma dica sem entregar demais. No fim, apontem o suspeito.</p>
+      </div>
+      <div class="capa" aria-hidden="true">
+        <div class="corpo">
+          <svg viewBox="0 0 330 120" preserveAspectRatio="none"><polygon points="-2,-2 332,-2 165,116" fill="#C79D58" stroke="#000" stroke-width="3" stroke-linejoin="round"/></svg>
+          <div class="selo"></div>
+          <div class="rodape">
+            <div><div class="caso">CASO 01 · 3 A 20</div><div class="nome">Impostor</div></div>
+            <span class="carimbo">CONFIDENCIAL</span>
+          </div>
+        </div>
+      </div>
+      <div class="duas">
+        <button class="btn escuro" data-ir="telaLocalConfig">Neste celular</button>
+        <button class="btn perigo" data-ir="telaOnlineEntrar">Online</button>
+      </div>
+      <p class="sub" style="font-size:14px;margin:0">Neste celular: cada um toca no seu nome pra ver a carta. Online: cada um no seu celular, com código de sala.</p>
     </section>
 
-    <!-- LOCAL: CONFIG -->
+    <!-- LOCAL: CONFIGURAÇÃO -->
     <section id="telaLocalConfig" class="oculto">
-      <button class="voltar" data-ir="telaMenu">← Voltar</button>
-      <h1 style="margin-top:10px">Neste celular</h1>
-      <p class="sub">Adicione os jogadores (mínimo 3).</p>
-      <div class="cartao">
-        <form id="formJogador" class="linha">
-          <input id="novoJogador" placeholder="Nome do jogador" maxlength="20" autocomplete="off" style="flex:3">
-          <button class="btn pequeno" type="submit" style="flex:1;padding:13px">Adicionar</button>
+      <div>
+        <h1>Neste celular</h1>
+        <p class="sub">Quem está na mesa? (mínimo 3)</p>
+      </div>
+      <div class="painel">
+        <form id="formJogador" class="duas" style="gap:8px">
+          <input id="novoJogador" placeholder="Nome do jogador" maxlength="16" autocomplete="off" style="flex:3">
+          <button class="btn primario pequeno" type="submit" style="flex:1">Pôr</button>
         </form>
         <ul id="listaLocal" class="lista" style="margin-top:12px"></ul>
       </div>
-      <div class="cartao" id="configLocal"></div>
+      <div class="painel" id="configLocal"></div>
       <div id="erroLocal" class="erro"></div>
-      <button id="btnComecarLocal" class="btn">Começar</button>
+      <button id="btnComecarLocal" class="btn primario">Lacrar a pasta e começar</button>
     </section>
 
-    <!-- LOCAL: VEZ DE CADA UM -->
-    <section id="telaLocalVez" class="oculto">
-      <p class="sub centro" id="vezProgresso"></p>
-      <div id="cartaLocal" class="carta"></div>
-      <button id="btnVez" class="btn"></button>
-    </section>
+    <!-- LOCAL: PARTIDA -->
+    <section id="telaPartida" class="oculto">
+      <div class="linha-info"><span id="infoRodada"></span><span id="infoStatus"></span></div>
+      <div id="palcoLocal" class="palco"></div>
 
-    <!-- LOCAL: DISCUSSÃO -->
-    <section id="telaLocalJogo" class="oculto">
-      <div class="cartao centro">
-        <p class="sub" style="margin:0">Quem começa a dar dica:</p>
-        <p class="destaque" id="quemComeca"></p>
+      <div id="blocoFechada" class="oculto" style="display:flex;flex-direction:column;gap:14px">
+        <p class="sub" style="text-align:center;margin:0" id="textoFechada"></p>
+        <button id="btnAbrir" class="btn primario">Abrir a pasta</button>
       </div>
-      <div class="cartao">
-        <div class="timer" id="timerLocal">3:00</div>
-        <div class="linha">
-          <button id="btnTimer" class="btn fantasma">Iniciar cronômetro</button>
-          <button id="btnTimerZerar" class="btn fantasma">Zerar</button>
+
+      <div id="blocoCartas" class="oculto" style="display:flex;flex-direction:column;gap:14px">
+        <div id="nomesLocal" class="nomes"></div>
+        <button id="btnEsconder" class="btn escuro oculto">Esconder e passar</button>
+        <button id="btnFechar" class="btn primario oculto">Todos viram · fechar a pasta</button>
+      </div>
+
+      <div id="blocoDiscussao" class="oculto" style="display:flex;flex-direction:column;gap:14px">
+        <div class="ficha"><span>Primeiro depoimento</span><b id="quemComeca"></b></div>
+        <div class="painel">
+          <div class="timer" id="timerLocal">3:00</div>
+          <div class="duas" style="margin-top:8px">
+            <button id="btnTimer" class="btn escuro pequeno">Iniciar</button>
+            <button id="btnTimerZerar" class="btn escuro pequeno">Zerar</button>
+          </div>
+        </div>
+        <button id="btnRevelar" class="btn perigo">Abrir a pasta e revelar</button>
+      </div>
+
+      <div id="blocoResultado" class="oculto" style="display:flex;flex-direction:column;gap:12px">
+        <button id="btnNovaRodada" class="btn primario">Nova rodada</button>
+        <div class="duas">
+          <button class="btn escuro" data-acao="menu">Menu do Impostor</button>
+          <button class="btn escuro" data-acao="inicio">Outros jogos</button>
         </div>
       </div>
-      <p class="sub centro">Conversem, votem em voz alta e depois revelem.</p>
-      <button id="btnRevelarLocal" class="btn perigo">Revelar o impostor</button>
-    </section>
-
-    <!-- LOCAL: RESULTADO -->
-    <section id="telaLocalResultado" class="oculto">
-      <div class="carta impostor" id="resultadoLocal"></div>
-      <button id="btnNovaRodadaLocal" class="btn">Nova rodada</button>
-      <button class="btn fantasma" data-ir="telaLocalConfig">Mudar jogadores</button>
     </section>
 
     <!-- ONLINE: ENTRAR -->
     <section id="telaOnlineEntrar" class="oculto">
-      <button class="voltar" data-ir="telaMenu">← Voltar</button>
-      <h1 style="margin-top:10px">Jogar online</h1>
-      <p class="sub">Crie uma sala e mande o código pra galera, ou entre numa sala.</p>
-      <div class="cartao">
-        <button id="btnCriarSala" class="btn">Criar sala</button>
-        <div class="ou">ou</div>
-        <form id="formEntrarSala">
-          <label for="codigoSala">Código da sala</label>
-          <input id="codigoSala" maxlength="4" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800;text-align:center;font-size:22px">
-          <button class="btn fantasma" type="submit">Entrar na sala</button>
-        </form>
+      <div>
+        <h1>Jogar online</h1>
+        <p class="sub">Crie uma sala e mande o código, ou entre numa sala.</p>
       </div>
+      <button id="btnCriarSala" class="btn primario">Criar sala</button>
+      <div class="ou">ou</div>
+      <form id="formEntrarSala" style="display:flex;flex-direction:column;gap:10px">
+        <label for="codigoSala" style="margin:0">Código da sala</label>
+        <input id="codigoSala" maxlength="4" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.3em;font-weight:800;text-align:center;font-size:24px;height:58px">
+        <button class="btn escuro" type="submit">Entrar na sala</button>
+      </form>
       <div id="erroOnline" class="erro"></div>
     </section>
 
-    <!-- ONLINE: SALA -->
+    <!-- ONLINE: SALA (lobby) -->
     <section id="telaSala" class="oculto">
-      <button class="voltar" id="btnSairSala">← Sair da sala</button>
-      <div class="cartao centro" style="margin-top:10px">
-        <p class="sub" style="margin:0">Código da sala</p>
-        <div class="codigo" id="codigoAtual"></div>
-        <button id="btnCompartilhar" class="btn fantasma pequeno" style="margin:6px auto 0">Compartilhar convite</button>
+      <div class="painel" style="text-align:center">
+        <div class="caso" style="color:var(--suave)">CÓDIGO DO CASO</div>
+        <div id="codigoAtual" style="font-family:var(--titulo);font-weight:800;font-size:48px;letter-spacing:.18em;color:var(--destaque)"></div>
+        <button id="btnCompartilhar" class="btn escuro pequeno" style="margin:6px auto 0">Compartilhar convite</button>
       </div>
-      <div class="cartao">
-        <h2>Jogadores <span class="placar" id="qtdJogadores"></span></h2>
+      <div class="painel">
+        <h2>Na mesa <span id="qtdJogadores" style="color:var(--suave);font-size:16px"></span></h2>
         <ul id="listaSala" class="lista"></ul>
       </div>
-      <div class="cartao" id="configOnline"></div>
-      <p id="esperandoHost" class="sub centro oculto">Esperando o dono da sala começar…</p>
+      <div class="painel" id="configOnline"></div>
+      <p id="esperandoHost" class="sub oculto" style="text-align:center">Esperando o dono da sala começar…</p>
       <div id="erroSala" class="erro"></div>
-      <button id="btnComecarOnline" class="btn oculto">Começar rodada</button>
+      <button id="btnComecarOnline" class="btn primario oculto">Lacrar as pastas e começar</button>
     </section>
 
-    <!-- ONLINE: JOGANDO -->
-    <section id="telaOnlineJogo" class="oculto">
-      <p class="sub centro" id="rodadaInfo"></p>
-      <div id="cartaOnline" class="carta"></div>
-      <button id="btnMostrarOnline" class="btn fantasma">Mostrar / esconder</button>
-      <div class="cartao centro" style="margin-top:14px">
-        <p class="sub" style="margin:0">Quem começa a dar dica:</p>
-        <p class="destaque" id="quemComecaOnline"></p>
+    <!-- ONLINE: PARTIDA -->
+    <section id="telaOnline" class="oculto">
+      <div class="linha-info"><span id="onInfoRodada"></span><span id="onInfoStatus"></span></div>
+      <div id="palcoOnline" class="palco"></div>
+
+      <div id="onBlocoJogo" class="oculto" style="display:flex;flex-direction:column;gap:14px">
+        <button id="btnOnCarta" class="btn primario">Abrir minha pasta</button>
+        <div class="ficha"><span>Primeiro depoimento</span><b id="onQuemComeca"></b></div>
+        <button id="btnIrVotacao" class="btn perigo oculto">Fechar as pastas e votar</button>
+        <p id="onEsperaVotacao" class="sub oculto" style="text-align:center;margin:0">Quando todos derem suas dicas, o dono da sala abre a votação.</p>
       </div>
-      <button id="btnIrVotacao" class="btn oculto">Ir para a votação</button>
-      <p id="esperandoVotacao" class="sub centro oculto">Quando todos derem suas dicas, o dono da sala abre a votação.</p>
-    </section>
 
-    <!-- ONLINE: VOTAÇÃO -->
-    <section id="telaVotacao" class="oculto">
-      <h1>Quem é o impostor?</h1>
-      <p class="sub" id="votosInfo"></p>
-      <div id="opcoesVoto"></div>
-      <button id="btnRevelarOnline" class="btn perigo oculto">Revelar resultado</button>
-    </section>
-
-    <!-- ONLINE: RESULTADO -->
-    <section id="telaResultadoOnline" class="oculto">
-      <div id="resultadoOnline" class="carta impostor"></div>
-      <div class="cartao" style="margin-top:14px">
-        <h2>Votos</h2>
-        <ul id="placarVotos" class="lista"></ul>
+      <div id="onBlocoVotacao" class="oculto" style="display:flex;flex-direction:column;gap:10px">
+        <h2 style="margin:0">Quem é o suspeito?</h2>
+        <p class="sub" id="votosInfo" style="margin:0 0 4px"></p>
+        <div id="opcoesVoto" style="display:flex;flex-direction:column;gap:10px"></div>
+        <button id="btnRevelarOnline" class="btn perigo oculto">Abrir a pasta e revelar</button>
       </div>
-      <button id="btnNovaRodadaOnline" class="btn oculto">Nova rodada</button>
-      <p id="esperandoNova" class="sub centro oculto">Esperando o dono da sala iniciar nova rodada…</p>
+
+      <div id="onBlocoResultado" class="oculto" style="display:flex;flex-direction:column;gap:12px">
+        <div class="painel"><div class="caso" style="color:var(--suave);margin-bottom:8px">VOTOS</div><ul id="placarVotos" class="lista"></ul></div>
+        <button id="btnNovaRodadaOnline" class="btn primario oculto">Nova rodada</button>
+        <p id="onEsperaNova" class="sub oculto" style="text-align:center;margin:0">Esperando o dono da sala iniciar nova rodada…</p>
+        <div class="duas">
+          <button class="btn escuro" data-acao="sair-sala">Menu do Impostor</button>
+          <button class="btn escuro" data-acao="sair-inicio">Outros jogos</button>
+        </div>
+      </div>
     </section>
   </main>
   <script type="module" src="impostor.js"></script>
