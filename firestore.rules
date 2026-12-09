@@ -37,6 +37,38 @@ service cloud.firestore {
       }
     }
 
+    // Salas do Stop online
+    match /stopRooms/{code} {
+      function salaStop() { return get(/databases/$(database)/documents/stopRooms/$(code)).data; }
+      allow read: if logado();
+      allow create: if logado() && request.resource.data.host == request.auth.uid;
+      allow delete: if logado() && resource.data.host == request.auth.uid;
+      // Dono pode tudo; os outros só entram/saem da sala (a própria entrada em "players")
+      // ou encerram a rodada em andamento (STOP ou fim do tempo) em nome próprio.
+      allow update: if logado() && (
+        resource.data.host == request.auth.uid ||
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players']) &&
+          request.resource.data.players.diff(resource.data.players).affectedKeys().hasOnly([request.auth.uid])
+        ) ||
+        (
+          resource.data.status == 'jogando' && request.resource.data.status == 'validacao' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'stop']) &&
+          request.resource.data.stop.uid == request.auth.uid
+        )
+      );
+      // Respostas: cada um escreve a sua; ninguém lê as dos outros enquanto a rodada corre.
+      match /respostas/{uid} {
+        allow write: if logado() && request.auth.uid == uid;
+        allow read: if logado() && (request.auth.uid == uid || salaStop().status != 'jogando');
+      }
+      // Votos de resposta inválida: cada um escreve o seu, todos leem.
+      match /votos/{uid} {
+        allow write: if logado() && request.auth.uid == uid;
+        allow read: if logado();
+      }
+    }
+
     // Todo o resto fica fechado
     match /{document=**} {
       allow read, write: if false;

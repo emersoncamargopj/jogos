@@ -1,7 +1,8 @@
 import { $, esperar, vibrar, iniciarPagina, criarNav, cronometro, sortearIndice, escapar } from "../js/base.js";
+import { iniciarOnline } from "./online.js";
 
-const nav = criarNav("telaInicio");
-const CATEGORIAS = ["Nome", "Animal", "Cor", "Fruta", "Comida", "Objeto", "Profissão", "Cidade, estado ou país", "Marca", "Filme ou série", "Parte do corpo", "Esporte", "Música ou cantor", "Personagem", "Adjetivo", "Meu sogro é…"];
+const nav = criarNav("telaMenu");
+export const CATEGORIAS = ["Nome", "Animal", "Cor", "Fruta", "Comida", "Objeto", "Profissão", "Cidade, estado ou país", "Marca", "Filme ou série", "Parte do corpo", "Esporte", "Música ou cantor", "Personagem", "Adjetivo", "Meu sogro é…"];
 const LETRAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const DIFICEIS = ["K", "Q", "W", "X", "Y", "Z"];
 let cfg = { cats: CATEGORIAS.slice(0, 8), tempo: 90, semDificeis: true };
@@ -93,4 +94,18 @@ nav.antesDeVoltar = (tela) => {
   return true;
 };
 
-iniciarPagina("stop", () => nav.comecar());
+$("btnIrPapel").onclick = () => nav.ir("telaInicio");
+let online = null;
+$("btnIrOnline").onclick = () => online.abrir();
+
+const antes = nav.antesDeVoltar;
+nav.antesDeVoltar = (tela, destino) => {
+  if (tela.startsWith("telaOn")) return online.antesDeVoltar(tela, destino);
+  return antes(tela);
+};
+
+iniciarPagina("stop", (user) => {
+  online = iniciarOnline({ nav, user, categorias: CATEGORIAS });
+  nav.comecar();
+  online.verConvite();
+});

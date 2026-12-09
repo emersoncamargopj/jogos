@@ -36,12 +36,12 @@ export function criarNav(inicial) {
     trocar(tela) { mostrar(tela, false); },
     voltarPara(tela) { const i = pilha.lastIndexOf(tela); if (i >= 0) pilha.length = i; mostrar(tela, true); },
     voltar() {
-      if (nav.antesDeVoltar && nav.antesDeVoltar(atual) === false) return;
+      if (nav.antesDeVoltar && nav.antesDeVoltar(atual, "voltar") === false) return;
       const ant = pilha.pop();
       if (ant) mostrar(ant, true); else location.href = "../";
     },
     inicio() {
-      if (nav.antesDeVoltar && nav.antesDeVoltar(atual) === false) return;
+      if (nav.antesDeVoltar && nav.antesDeVoltar(atual, "inicio") === false) return;
       location.href = "../";
     },
     comecar() { mostrar(inicial, false); },

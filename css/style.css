@@ -340,3 +340,19 @@ main.tras > section { animation-name: entrar-tras; }
 .abas button { min-height: 52px; border-radius: 12px; border: 2px solid var(--creme); background: var(--superficie); color: var(--creme); font: 700 14px "Rubik", sans-serif; cursor: pointer; padding: 4px; }
 .abas button.ativo { background: var(--destaque); color: #111; border-color: #000; }
 .resultado-sorteio { min-height: 60px; }
+
+/* Stop online */
+.resp { display: flex; flex-direction: column; gap: 4px; }
+.resp label { margin: 0; display: flex; justify-content: space-between; }
+.resp input.ok { border-color: var(--verde); }
+.resp input.ruim { border-color: var(--vermelho); }
+.val-cat { background: var(--superficie); border: 2px solid var(--linha); border-radius: 14px; padding: 12px; }
+.val-cat h3 { margin: 0 0 8px; font-family: var(--titulo); font-size: 18px; }
+.val-item { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; margin-top: 6px; border-radius: 10px; border: 2px solid var(--linha2); background: var(--fundo); color: var(--creme); font: 15px "Rubik", sans-serif; cursor: pointer; text-align: left; }
+.val-item .quem { color: var(--suave); font-size: 12px; display: block; }
+.val-item.minha { cursor: default; border-style: dashed; }
+.val-item.invalida { border-color: var(--vermelho); }
+.val-item.invalida .txt { text-decoration: line-through; color: #FF8AA3; }
+.val-item.votei { background: #3a1620; }
+.val-item .votos { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.podio li:first-child { border-color: var(--destaque); }

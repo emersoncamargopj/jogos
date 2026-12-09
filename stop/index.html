@@ -26,11 +26,20 @@
 
     <section id="telaCarregando"><p class="sub">Carregando…</p></section>
 
-    <section id="telaInicio" class="oculto">
+    <section id="telaMenu" class="oculto">
       <div class="heroi" style="background:#EE4266"><svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="lst" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="14" fill="rgba(0,0,0,.14)"/></pattern></defs><rect width="300" height="160" fill="#EE4266"/><rect width="300" height="160" fill="url(#lst)"/><g transform="translate(60 76) rotate(-10)"><rect x="-30" y="-30" width="60" height="60" rx="10" fill="#F4EBD9" stroke="#000" stroke-width="3"/><text x="0" y="15" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="40">S</text></g><g transform="translate(122 88) rotate(6)"><rect x="-30" y="-30" width="60" height="60" rx="10" fill="#F4EBD9" stroke="#000" stroke-width="3"/><text x="0" y="15" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="40">T</text></g><g transform="translate(184 72) rotate(-5)"><rect x="-30" y="-30" width="60" height="60" rx="10" fill="#F4EBD9" stroke="#000" stroke-width="3"/><text x="0" y="15" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="40">O</text></g><g transform="translate(244 90) rotate(9)"><rect x="-30" y="-30" width="60" height="60" rx="10" fill="#F4EBD9" stroke="#000" stroke-width="3"/><text x="0" y="15" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="40">P</text></g></svg></div>
       <div>
         <h1>Stop</h1>
-        <p class="sub">Sorteia a letra, todo mundo preenche as categorias no papel. Quem terminar primeiro grita STOP!</p>
+        <p class="sub">Sorteia a letra e todo mundo corre pra preencher as categorias. Quem completar tudo primeiro aperta STOP!</p>
+      </div>
+      <button class="btn perigo grande-acao" id="btnIrOnline">Online · cada um no seu celular</button>
+      <button class="btn escuro" id="btnIrPapel">No papel · só sorteio e tempo</button>
+    </section>
+
+    <section id="telaInicio" class="oculto">
+      <div>
+        <h1>Stop no papel</h1>
+        <p class="sub">O celular sorteia a letra e marca o tempo. Cada um escreve no papel.</p>
       </div>
       <div class="painel">
         <label style="margin-top:0">Categorias da rodada</label>
@@ -51,6 +60,63 @@
       <button id="btnSortear" class="btn primario">Sortear letra</button>
       <button id="btnStop" class="btn perigo grande-acao oculto" style="font-size:34px !important;letter-spacing:.06em">STOP!</button>
       <div class="painel"><ul id="listaCats" class="cats-stop"></ul></div>
+    </section>
+
+    <!-- ===== ONLINE ===== -->
+    <section id="telaOnEntrar" class="oculto">
+      <div>
+        <h1>Stop online</h1>
+        <p class="sub">Crie uma sala e mande o código pra galera, ou entre numa sala.</p>
+      </div>
+      <button id="btnOnCriar" class="btn primario">Criar sala</button>
+      <div class="ou">ou</div>
+      <form id="formOnEntrar" style="display:flex;flex-direction:column;gap:10px">
+        <label for="onCodigo" style="margin:0">Código da sala</label>
+        <input id="onCodigo" maxlength="4" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.3em;font-weight:800;text-align:center;font-size:24px;height:58px">
+        <button class="btn escuro" type="submit">Entrar na sala</button>
+      </form>
+      <div id="onErro" class="erro"></div>
+    </section>
+
+    <section id="telaOnSala" class="oculto">
+      <div class="painel" style="text-align:center">
+        <div class="caso" style="color:var(--suave)">CÓDIGO DA SALA</div>
+        <div id="onCodigoAtual" style="font-family:var(--titulo);font-weight:800;font-size:48px;letter-spacing:.18em;color:var(--destaque)"></div>
+        <button id="onCompartilhar" class="btn escuro pequeno" style="margin:6px auto 0">Compartilhar convite</button>
+      </div>
+      <div class="painel"><h2>Jogadores <span id="onQtd" style="color:var(--suave);font-size:16px"></span></h2><ul id="onLista" class="lista"></ul></div>
+      <div class="painel" id="onConfig"></div>
+      <p id="onEsperaDono" class="sub oculto" style="text-align:center">Esperando o dono da sala começar…</p>
+      <div id="onErroSala" class="erro"></div>
+      <button id="onBtnComecar" class="btn primario oculto">Começar partida</button>
+    </section>
+
+    <section id="telaOnJogo" class="oculto">
+      <div class="linha-info"><span id="onInfoRodada"></span><span id="onInfoTempo" class="timer" style="font-family:var(--titulo);font-weight:800;font-size:22px"></span></div>
+      <div id="onLetra" class="letra-tile" style="width:110px;height:110px;font-size:76px">?</div>
+      <form id="onRespostas" autocomplete="off" style="display:flex;flex-direction:column;gap:10px"></form>
+      <button id="onBtnStop" class="btn perigo grande-acao" style="font-size:32px !important;letter-spacing:.06em">STOP!</button>
+      <p id="onDicaStop" class="sub" style="text-align:center;margin:-6px 0 0;font-size:14px">Preencha todas as categorias pra liberar o STOP.</p>
+    </section>
+
+    <section id="telaOnValida" class="oculto">
+      <div class="linha-info"><span id="onValInfo"></span><span id="onValLetra"></span></div>
+      <div class="painel" style="text-align:center;padding:12px"><b id="onValQuem"></b><div class="sub" style="margin:4px 0 0;font-size:14px">Toque numa resposta pra votar que ela é inválida. Com metade dos votos ou mais, ela zera.</div></div>
+      <div id="onValLista" style="display:flex;flex-direction:column;gap:12px"></div>
+      <button id="onBtnSomar" class="btn primario oculto">Fechar votação e somar pontos</button>
+      <p id="onEsperaSoma" class="sub oculto" style="text-align:center;margin:0">Esperando o dono da sala somar os pontos…</p>
+    </section>
+
+    <section id="telaOnResultado" class="oculto">
+      <div class="carta-grande" style="min-height:0">
+        <div class="rotulo"><span id="onResTitulo">Rodada</span><span id="onResLetra"></span></div>
+        <ul id="onResPlacar" class="lista" style="gap:6px"></ul>
+      </div>
+      <button id="onBtnProxima" class="btn primario oculto">Próxima rodada</button>
+      <p id="onEsperaProxima" class="sub oculto" style="text-align:center;margin:0">Esperando o dono da sala…</p>
+      <div class="duas">
+        <button class="btn escuro" id="onBtnSair">Sair da sala</button>
+      </div>
     </section>
   </main>
   <script type="module" src="st.js"></script>
