@@ -118,7 +118,8 @@ function criarPalco(el) {
     depois(fn) { fila = fila.then(fn).catch(() => {}); return fila; },
     get estado() { return estado; },
     resetar() { el.className = "palco"; estado = "fechada"; fila = Promise.resolve(); },
-    verso(t) { q(".verso span").textContent = t; },
+    verso(t) { q(".verso").innerHTML = `<span>${escapar(t)}</span>`; },
+    versoNome(nome) { q(".verso").innerHTML = `<div class="nome-verso"><small>CARTA DE</small><b>${escapar(nome)}</b></div>`; },
     frente(html, resultado = false) { const f = q(".frente"); f.innerHTML = html; f.classList.toggle("resultado", resultado); },
     carimbo(t) { q(".frente-env .carimbo").textContent = t; },
     caso(t) { q(".frente-env .caso").textContent = t; },
@@ -133,12 +134,17 @@ function htmlPapel(nome, seg) {
       <span class="desc">Você não sabe a senha. ${cat}Disfarça.</span>`;
   }
   return `<span class="rotulo">${escapar(nome)} · ${escapar(seg.categoria)}</span>
-    <span class="grande">${escapar(seg.palavra)}</span>
+    <span class="grande" style="font-size:${tamanhoPalavra(seg.palavra)}px">${escapar(seg.palavra)}</span>
     <span class="desc">Tem um impostor na mesa. Fale da senha sem entregar.</span>`;
+}
+/* Diminui a fonte de palavras longas para não quebrar no meio */
+function tamanhoPalavra(p) {
+  const maior = Math.max(...String(p).split(" ").map((w) => w.length));
+  return maior <= 8 ? 50 : maior <= 10 ? 42 : maior <= 12 ? 34 : 28;
 }
 function htmlResultado(nomes, palavra, categoria, extra = "") {
   return `<span class="rotulo">${nomes.length > 1 ? "Os impostores eram" : "O impostor era"}</span>
-    <span class="grande" style="font-size:${nomes.join(" e ").length > 12 ? 36 : 50}px">${nomes.map(escapar).join(" e ")}</span>
+    <span class="grande" style="font-size:${Math.min(tamanhoPalavra(nomes.join(" ")), nomes.length > 1 ? 36 : 50)}px">${nomes.map(escapar).join(" e ")}</span>
     <span class="desc">A senha era <b>${escapar(palavra)}</b> (${escapar(categoria)}).${extra}</span>
     <span class="selo-final">CASO ENCERRADO</span>`;
 }
@@ -180,7 +186,7 @@ function salvarLocal() {
 const salvo = lerLocal();
 const local = {
   jogadores: Array.isArray(salvo.jogadores) ? salvo.jogadores : [],
-  cfg: { categoria: "Aleatória", impostores: 1, dica: true, ...(salvo.cfg || {}) },
+  cfg: { categoria: "Aleatória", impostores: 1, dica: true, tempoCarta: 5, ...(salvo.cfg || {}) },
   rodada: null, n: 0, fase: "config", vistos: new Set(), atual: null, ocupado: false,
 };
 const palcoLocal = criarPalco($("palcoLocal"));
@@ -193,6 +199,14 @@ function renderLocalConfig() {
     b.onclick = () => { local.jogadores.splice(Number(b.dataset.rem), 1); salvarLocal(); renderLocalConfig(); };
   });
   renderConfig($("configLocal"), local.cfg, true, local.jogadores.length, (cfg) => { local.cfg = cfg; salvarLocal(); renderLocalConfig(); });
+  const tempo = local.cfg.tempoCarta;
+  $("configLocal").insertAdjacentHTML("beforeend", `
+    <div class="chave"><span>Tempo pra ver a carta</span>
+      <div class="segmento">${[3, 5, 10].map((s) => `<button type="button" data-tempo="${s}" class="${s === tempo ? "ativo" : ""}" aria-pressed="${s === tempo}">${s}s</button>`).join("")}</div>
+    </div>`);
+  $("configLocal").querySelectorAll("[data-tempo]").forEach((b) => {
+    b.onclick = () => { local.cfg = { ...local.cfg, tempoCarta: Number(b.dataset.tempo) }; salvarLocal(); renderLocalConfig(); };
+  });
 }
 
 $("formJogador").onsubmit = (e) => {
@@ -222,6 +236,7 @@ function infoLocal() {
 
 function encerrarLocal() {
   zerarTimer();
+  clearInterval(contagemCarta); contagemCarta = null; local.cartaAberta = false;
   local.fase = "config"; local.atual = null; local.ocupado = false;
   palcoLocal.resetar();
 }
@@ -234,7 +249,7 @@ function comecarLocal() {
   const { categoria, palavra } = sortearPalavra(local.cfg.categoria);
   local.rodada = { categoria, palavra, impostores: embaralhar([...Array(n).keys()]).slice(0, qtd), comeca: Math.floor(Math.random() * n) };
   local.n++;
-  local.fase = "fechada"; local.vistos = new Set(); local.atual = null; local.ocupado = false;
+  local.fase = "fechada"; local.vistos = new Set(); local.atual = null; local.ocupado = false; local.cartaAberta = false;
   zerarTimer();
   palcoLocal.resetar();
   palcoLocal.caso(`CASO Nº ${String(local.n).padStart(2, "0")}`);
@@ -266,32 +281,59 @@ function renderNomes() {
   }).join("");
   $("nomesLocal").querySelectorAll("[data-j]").forEach((b) => { b.onclick = () => escolher(Number(b.dataset.j)); });
   const todos = local.vistos.size === local.jogadores.length;
-  $("btnEsconder").classList.toggle("oculto", local.atual === null);
-  $("btnFechar").classList.toggle("oculto", !(todos && local.atual === null));
+  const escolhido = local.atual !== null;
+  $("paresAbrir").classList.toggle("oculto", !(escolhido && !local.cartaAberta));
+  $("btnEsconder").classList.toggle("oculto", !(escolhido && local.cartaAberta));
+  $("btnFechar").classList.toggle("oculto", !(todos && !escolhido));
 }
 
-async function escolher(i) {
+/* 1º toque: mostra o nome grande no verso; a carta só abre no botão */
+function escolher(i) {
   if (local.fase !== "cartas" || local.ocupado || local.atual !== null || local.vistos.has(i)) return;
   const { rodada, jogadores, cfg } = local;
   const impostor = rodada.impostores.includes(i);
-  local.atual = i; local.ocupado = true;
-  palcoLocal.verso(`Carta de ${jogadores[i]}`);
+  local.atual = i; local.cartaAberta = false;
+  palcoLocal.versoNome(jogadores[i]);
   palcoLocal.frente(htmlPapel(jogadores[i], impostor
     ? { impostor: true, categoria: cfg.dica ? rodada.categoria : null }
     : { impostor: false, categoria: rodada.categoria, palavra: rodada.palavra }));
   renderNomes();
-  await palcoLocal.ir("virada");
-  local.ocupado = false; renderNomes();
 }
 
-$("btnEsconder").onclick = async () => {
-  if (local.ocupado || local.atual === null) return;
+$("btnNaoSou").onclick = () => {
+  if (local.ocupado || local.atual === null || local.cartaAberta) return;
+  local.atual = null;
+  palcoLocal.frente(""); palcoLocal.verso("Toque no seu nome");
+  renderNomes();
+};
+
+/* Abre a carta e fecha sozinha quando o tempo acaba */
+let contagemCarta = null;
+$("btnAbrirCarta").onclick = async () => {
+  if (local.ocupado || local.atual === null || local.cartaAberta) return;
+  local.ocupado = true; local.cartaAberta = true; renderNomes();
+  await palcoLocal.ir("virada");
+  local.ocupado = false; renderNomes();
+  let resta = local.cfg.tempoCarta || 5;
+  const pintar = () => { $("btnEsconder").textContent = `Fechando em ${resta}s · esconder agora`; };
+  pintar();
+  clearInterval(contagemCarta);
+  contagemCarta = setInterval(() => {
+    resta--;
+    if (resta <= 0) esconderCarta(); else pintar();
+  }, 1000);
+};
+
+async function esconderCarta() {
+  clearInterval(contagemCarta); contagemCarta = null;
+  if (local.ocupado || local.atual === null || !local.cartaAberta) return;
   local.ocupado = true; renderNomes();
   await palcoLocal.ir("aberta");
-  local.vistos.add(local.atual); local.atual = null;
+  local.vistos.add(local.atual); local.atual = null; local.cartaAberta = false;
   palcoLocal.frente(""); palcoLocal.verso("Toque no seu nome");
   local.ocupado = false; renderNomes(); infoLocal();
-};
+}
+$("btnEsconder").onclick = esconderCarta;
 
 $("btnFechar").onclick = async () => {
   if (local.ocupado) return;

@@ -144,12 +144,18 @@ input:focus, select:focus { border-color: var(--destaque); }
 .face { position: absolute; inset: 0; border: 3px solid #000; border-radius: 18px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; }
 .face.verso { background-color: var(--vermelho); align-items: center; justify-content: center; box-shadow: 6px 6px 0 #000; }
 .face.verso span { background: var(--creme); color: #111; border: 2.5px solid #000; border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 16px; }
+.face.verso .nome-verso { background: var(--creme); color: #111; border: 3px solid #000; border-radius: 16px; padding: 12px 20px; text-align: center; box-shadow: 4px 4px 0 #000; max-width: 85%; }
+.face.verso .nome-verso small { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; }
+.face.verso .nome-verso b { display: block; font-family: var(--titulo); font-weight: 800; font-size: 38px; line-height: 1.05; letter-spacing: -0.03em; word-break: break-word; }
+.segmento { display: flex; gap: 8px; }
+.segmento button { min-width: 52px; height: 40px; border-radius: 10px; border: 2px solid var(--creme); background: var(--fundo); color: var(--creme); font: 700 15px "Rubik", sans-serif; cursor: pointer; }
+.segmento button.ativo { background: var(--destaque); color: #111; border-color: #000; }
 .face.frente { transform: rotateY(180deg); background: var(--creme); color: #111; padding: 22px 20px; gap: 10px; }
 .face.frente.resultado { background: var(--destaque); }
 .frente .rotulo { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; border-bottom: 3px solid var(--destaque); padding-bottom: 6px; text-transform: uppercase; }
 .frente.resultado .rotulo { border-color: #111; }
 .frente .rotulo.vermelho { border-color: var(--vermelho); }
-.frente .grande { font-family: var(--titulo); font-weight: 800; font-size: 50px; line-height: 1; letter-spacing: -0.04em; margin-top: 18px; word-break: break-word; }
+.frente .grande { font-family: var(--titulo); font-weight: 800; font-size: 50px; line-height: 1; letter-spacing: -0.04em; margin-top: 18px; overflow-wrap: anywhere; }
 .frente .grande.impostor { color: var(--vermelho-tinta); font-size: 46px; }
 .frente .desc { font-size: 15px; line-height: 1.45; color: #333; }
 .frente.resultado .desc { color: #111; }
