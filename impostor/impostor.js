@@ -119,7 +119,13 @@ function criarPalco(el) {
     get estado() { return estado; },
     resetar() { el.className = "palco"; estado = "fechada"; fila = Promise.resolve(); },
     verso(t) { q(".verso").innerHTML = `<span>${escapar(t)}</span>`; },
-    versoNome(nome) { q(".verso").innerHTML = `<div class="nome-verso"><small>CARTA DE</small><b>${escapar(nome)}</b></div>`; },
+    versoNome(nome) {
+      q(".verso").innerHTML = `<div class="verso-escolha">
+        <div class="nome-verso"><small>CARTA DE</small><b>${escapar(nome)}</b></div>
+        <button type="button" class="btn primario" data-carta="abrir">Abrir minha carta</button>
+        <button type="button" class="btn escuro" data-carta="naosou">Não sou eu</button>
+      </div>`;
+    },
     frente(html, resultado = false) { const f = q(".frente"); f.innerHTML = html; f.classList.toggle("resultado", resultado); },
     carimbo(t) { q(".frente-env .carimbo").textContent = t; },
     caso(t) { q(".frente-env .caso").textContent = t; },
@@ -282,7 +288,7 @@ function renderNomes() {
   $("nomesLocal").querySelectorAll("[data-j]").forEach((b) => { b.onclick = () => escolher(Number(b.dataset.j)); });
   const todos = local.vistos.size === local.jogadores.length;
   const escolhido = local.atual !== null;
-  $("paresAbrir").classList.toggle("oculto", !(escolhido && !local.cartaAberta));
+  $("nomesLocal").classList.toggle("apagados", escolhido);
   $("btnEsconder").classList.toggle("oculto", !(escolhido && local.cartaAberta));
   $("btnFechar").classList.toggle("oculto", !(todos && !escolhido));
 }
@@ -300,16 +306,24 @@ function escolher(i) {
   renderNomes();
 }
 
-$("btnNaoSou").onclick = () => {
+function naoSouEu() {
   if (local.ocupado || local.atual === null || local.cartaAberta) return;
   local.atual = null;
   palcoLocal.frente(""); palcoLocal.verso("Toque no seu nome");
   renderNomes();
-};
+}
+
+/* Botões que ficam no verso da carta */
+$("palcoLocal").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-carta]");
+  if (!b) return;
+  if (b.dataset.carta === "abrir") abrirCarta();
+  if (b.dataset.carta === "naosou") naoSouEu();
+});
 
 /* Abre a carta e fecha sozinha quando o tempo acaba */
 let contagemCarta = null;
-$("btnAbrirCarta").onclick = async () => {
+async function abrirCarta() {
   if (local.ocupado || local.atual === null || local.cartaAberta) return;
   local.ocupado = true; local.cartaAberta = true; renderNomes();
   await palcoLocal.ir("virada");
@@ -322,7 +336,7 @@ $("btnAbrirCarta").onclick = async () => {
     resta--;
     if (resta <= 0) esconderCarta(); else pintar();
   }, 1000);
-};
+}
 
 async function esconderCarta() {
   clearInterval(contagemCarta); contagemCarta = null;

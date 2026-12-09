@@ -147,6 +147,11 @@ input:focus, select:focus { border-color: var(--destaque); }
 .face.verso .nome-verso { background: var(--creme); color: #111; border: 3px solid #000; border-radius: 16px; padding: 12px 20px; text-align: center; box-shadow: 4px 4px 0 #000; max-width: 85%; }
 .face.verso .nome-verso small { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; }
 .face.verso .nome-verso b { display: block; font-family: var(--titulo); font-weight: 800; font-size: 38px; line-height: 1.05; letter-spacing: -0.03em; word-break: break-word; }
+.verso-escolha { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 86%; }
+.verso-escolha .nome-verso { max-width: 100%; width: 100%; }
+.verso-escolha .btn { font-size: 18px; min-height: 56px; }
+.verso-escolha .btn.escuro { min-height: 46px; font-size: 15px; background: var(--fundo); }
+.nomes.apagados { opacity: .35; }
 .segmento { display: flex; gap: 8px; }
 .segmento button { min-width: 52px; height: 40px; border-radius: 10px; border: 2px solid var(--creme); background: var(--fundo); color: var(--creme); font: 700 15px "Rubik", sans-serif; cursor: pointer; }
 .segmento button.ativo { background: var(--destaque); color: #111; border-color: #000; }
