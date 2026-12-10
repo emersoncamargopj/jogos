@@ -86,9 +86,10 @@ export function iniciarOnline({ nav, user, categorias }) {
     pararTudo();
     Object.assign(s, { codigo, sala: null, respostas: {}, votos: {}, rodadaVista: 0, statusVisto: null });
     history.replaceState(null, "", `?sala=${codigo}`);
-    s.pararSala = onSnapshot(ref(codigo), (snap) => {
+    s.pararSala = onSnapshot(ref(codigo), { includeMetadataChanges: true }, (snap) => {
       if (!snap.exists() || !snap.data().players?.[user.uid]) { sairLocal(snap.exists() ? "Você saiu da sala." : "A sala foi encerrada."); return; }
       s.sala = snap.data();
+      s.pendente = !!snap.metadata?.hasPendingWrites;
       render();
     }, (e) => { console.error(e); sairLocal("Conexão com a sala perdida."); });
   }
@@ -132,12 +133,18 @@ export function iniciarOnline({ nav, user, categorias }) {
   function escutarRespostas(ligar) {
     if (!ligar) { s.pararResp?.(); s.pararVotos?.(); s.pararResp = s.pararVotos = null; return; }
     if (s.pararResp) return;
+    // Se o servidor ainda não registrou o fim da rodada, a leitura é negada: tenta de novo em seguida
+    const falhou = (e) => {
+      console.warn("respostas ainda bloqueadas, tentando de novo", e?.code);
+      s.pararResp?.(); s.pararVotos?.(); s.pararResp = s.pararVotos = null;
+      setTimeout(() => { if (["validacao", "resultado", "fim"].includes(s.sala?.status)) escutarRespostas(true); }, 800);
+    };
     s.pararResp = onSnapshot(collection(db, "stopRooms", s.codigo, "respostas"), (q) => {
       s.respostas = {}; q.forEach((d) => { s.respostas[d.id] = d.data(); }); render();
-    }, (e) => console.error(e));
+    }, falhou);
     s.pararVotos = onSnapshot(collection(db, "stopRooms", s.codigo, "votos"), (q) => {
       s.votos = {}; q.forEach((d) => { s.votos[d.id] = d.data(); }); render();
-    }, (e) => console.error(e));
+    }, falhou);
   }
 
   /* ---------- Render geral ---------- */
@@ -147,7 +154,7 @@ export function iniciarOnline({ nav, user, categorias }) {
     const sala = s.sala;
     if (!sala) return;
     const st = sala.status;
-    escutarRespostas(st === "validacao" || st === "resultado");
+    if (!s.pendente) escutarRespostas(st === "validacao" || st === "resultado" || st === "fim");
     if (st === "lobby") renderLobby();
     else if (st === "jogando") renderJogo();
     else if (st === "validacao") renderValidacao();
