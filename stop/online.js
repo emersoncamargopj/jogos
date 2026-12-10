@@ -54,7 +54,7 @@ export function iniciarOnline({ nav, user, categorias }) {
       if (!codigo) throw new Error("sem código");
       await setDoc(ref(codigo), {
         host: user.uid, status: "lobby", players: { [user.uid]: eu() },
-        config: { cats: categorias.slice(0, 8), tempo: 120, rodadas: 5, semDificeis: true },
+        config: { cats: categorias.slice(0, 8), tempo: 120, rodadas: 5, semDificeis: true, tempoVoto: 60 },
         usadas: [], rodada: { n: 0 }, placar: {}, criadoEm: serverTimestamp(),
       });
       escutar(codigo);
@@ -80,6 +80,7 @@ export function iniciarOnline({ nav, user, categorias }) {
     s.pararSala?.(); s.pararResp?.(); s.pararVotos?.();
     s.pararSala = s.pararResp = s.pararVotos = null;
     clearInterval(s.relogio); s.relogio = null;
+    clearInterval(s.relogioVoto); s.relogioVoto = null;
   }
 
   function escutar(codigo) {
@@ -169,13 +170,14 @@ export function iniciarOnline({ nav, user, categorias }) {
     $("onCodigoAtual").textContent = s.codigo;
     $("onQtd").textContent = `(${lista.length})`;
     $("onLista").innerHTML = lista.map(([id, p]) => `<li><span>${escapar(p.nome)}${id === user.uid ? " (você)" : ""}</span>${id === sala.host ? '<span class="etiqueta dono">dono</span>' : ""}</li>`).join("");
-    const c = sala.config;
+    const c = { tempoVoto: 60, ...sala.config };
     const chips = categorias.map((k) => `<button type="button" class="chip ${c.cats.includes(k) ? "ativo" : ""}" data-c="${escapar(k)}" ${dono ? "" : "disabled"}>${escapar(k)}</button>`).join("");
     const seg = (nomeCampo, ops, rot) => `<div class="opcoes-seg">${ops.map((o) => `<button type="button" data-${nomeCampo}="${o}" class="${c[nomeCampo] === o ? "ativo" : ""}" ${dono ? "" : "disabled"}>${rot(o)}</button>`).join("")}</div>`;
     $("onConfig").innerHTML = `
       <label style="margin-top:0">Categorias (${c.cats.length})</label><div class="chips">${chips}</div>
       <label>Tempo máximo por rodada</label>${seg("tempo", [60, 120, 180], (t) => `${t / 60} min`)}
       <label>Rodadas</label>${seg("rodadas", [3, 5, 8], (r) => `${r}`)}
+      <label>Tempo pra validar as respostas</label>${seg("tempoVoto", [30, 60, 90], (t) => (t === 30 ? "30s" : t === 60 ? "1 min" : "1min30s"))}
       <div class="chave" style="margin-top:12px;border-top:2px solid var(--linha)"><span>Tirar letras difíceis</span>
         <label class="switch"><input type="checkbox" id="onDificeis" ${c.semDificeis ? "checked" : ""} ${dono ? "" : "disabled"} aria-label="Tirar letras difíceis"><i></i></label></div>`;
     if (dono) {
@@ -185,6 +187,7 @@ export function iniciarOnline({ nav, user, categorias }) {
       });
       $("onConfig").querySelectorAll("[data-tempo]").forEach((b) => { b.onclick = () => salvar({ tempo: Number(b.dataset.tempo) }); });
       $("onConfig").querySelectorAll("[data-rodadas]").forEach((b) => { b.onclick = () => salvar({ rodadas: Number(b.dataset.rodadas) }); });
+      $("onConfig").querySelectorAll("[data-tempoVoto], [data-tempovoto]").forEach((b) => { b.onclick = () => salvar({ tempoVoto: Number(b.dataset.tempovoto) }); });
       $("onDificeis").onchange = (e) => salvar({ semDificeis: e.target.checked });
     }
     $("onBtnComecar").classList.toggle("oculto", !dono);
@@ -293,11 +296,13 @@ export function iniciarOnline({ nav, user, categorias }) {
       s.fechando = true;
       salvarRespostas().then(() => {
         if (s.sala?.status === "jogando" && (souDono() || Date.now() - sala.rodada.fimEm > 4000)) {
-          return updateDoc(ref(), { status: "validacao", stop: { uid: user.uid, nome: nomeDe(user).slice(0, 16), porTempo: true, rodada: sala.rodada.n } });
+          return updateDoc(ref(), { status: "validacao", stop: { uid: user.uid, nome: nomeDe(user).slice(0, 16), porTempo: true, rodada: sala.rodada.n, validaAte: prazoVoto() } });
         }
       }).catch(console.error).finally(() => { setTimeout(() => { s.fechando = false; }, 3000); });
     }
   }
+
+  const prazoVoto = () => Date.now() + ((s.sala?.config?.tempoVoto || 60) * 1000) + 1500;
 
   $("onBtnStop").onclick = async () => {
     if ($("onBtnStop").disabled) return;
@@ -305,7 +310,7 @@ export function iniciarOnline({ nav, user, categorias }) {
     vibrar([200, 60, 200]);
     await salvarRespostas();
     try {
-      await updateDoc(ref(), { status: "validacao", stop: { uid: user.uid, nome: nomeDe(user).slice(0, 16), porTempo: false, rodada: s.sala.rodada.n } });
+      await updateDoc(ref(), { status: "validacao", stop: { uid: user.uid, nome: nomeDe(user).slice(0, 16), porTempo: false, rodada: s.sala.rodada.n, validaAte: prazoVoto() } });
     } catch (e) { console.error(e); validarCampos(); }
   };
 
@@ -331,8 +336,7 @@ export function iniciarOnline({ nav, user, categorias }) {
       vibrar([300, 80, 300]);
     }
     irPara("telaOnValida");
-    $("onValInfo").textContent = `Rodada ${r.n} de ${sala.config.rodadas}`;
-    $("onValLetra").textContent = `Letra ${r.letra}`;
+    $("onValLetra").textContent = `Rodada ${r.n} de ${sala.config.rodadas} · Letra ${r.letra}`;
     $("onValQuem").textContent = sala.stop?.porTempo ? "Acabou o tempo!" : `${sala.stop?.nome || "Alguém"} gritou STOP!`;
     const { inv, contagem, precisa } = invalidasAtuais();
     const meusVotos = (s.votos[user.uid]?.rodada === r.n && s.votos[user.uid].inv) || {};
@@ -361,10 +365,26 @@ export function iniciarOnline({ nav, user, categorias }) {
     });
     $("onBtnSomar").classList.toggle("oculto", !souDono());
     $("onEsperaSoma").classList.toggle("oculto", souDono());
+    $("onBtnSomar").textContent = "Encerrar votação agora e somar";
+    $("onEsperaSoma").textContent = "Quando o tempo acabar, os pontos são somados.";
+    if (!s.relogioVoto) { s.relogioVoto = setInterval(tickVoto, 250); tickVoto(); }
   }
 
-  $("onBtnSomar").onclick = async () => {
-    const sala = s.sala, r = sala.rodada;
+  function tickVoto() {
+    const sala = s.sala;
+    if (!sala || sala.status !== "validacao") { clearInterval(s.relogioVoto); s.relogioVoto = null; return; }
+    const ate = sala.stop?.validaAte || (Date.now() + 60000);
+    const resta = Math.max(0, Math.ceil((ate - Date.now()) / 1000));
+    const m = Math.floor(resta / 60), seg = String(resta % 60).padStart(2, "0");
+    $("onValInfo").innerHTML = `Votação <b class="timer ${resta <= 10 ? "acabando" : ""}" style="font-family:var(--titulo);font-size:20px;margin-left:4px">${m}:${seg}</b>`;
+    if (resta <= 0 && souDono()) somar();
+  }
+
+  $("onBtnSomar").onclick = () => somar();
+  async function somar() {
+    const sala = s.sala, r = sala?.rodada;
+    if (!sala || sala.status !== "validacao" || s.somando) return;
+    s.somando = true;
     $("onBtnSomar").disabled = true;
     try {
       const respostas = {};
@@ -375,8 +395,8 @@ export function iniciarOnline({ nav, user, categorias }) {
       const fim = r.n >= sala.config.rodadas;
       await updateDoc(ref(), { status: fim ? "fim" : "resultado", pontosRodada: pts, placar });
     } catch (e) { console.error(e); }
-    finally { $("onBtnSomar").disabled = false; }
-  };
+    finally { $("onBtnSomar").disabled = false; s.somando = false; }
+  }
 
   /* ---------- Resultado da rodada / fim ---------- */
   function renderResultado() {
